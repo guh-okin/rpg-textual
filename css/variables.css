@@ -1,0 +1,182 @@
+/* ========================================
+   DESIGN TOKENS - RPG Lovecraftiano
+   Paleta de cores, tipografia, espaçamento
+   ======================================== */
+
+:root {
+  /* === CORES BASE - Tema Horror (Padrão) === */
+  --bg-deep: #0a0a0f;
+  --bg-deep-rgb: 10, 10, 15;
+  --bg-panel: #11111a;
+  --bg-panel-rgb: 17, 17, 26;
+  --bg-panel-hover: #181822;
+  --bg-input: #1a1a24;
+  --bg-input-focus: #202030;
+  --bg-button: #1e1e2e;
+  --bg-button-hover: #28283c;
+  --bg-button-active: #303048;
+  --bg-button-danger: #3d1a1a;
+  --bg-button-danger-hover: #5a1f1f;
+
+  /* === TEXTO === */
+  --text-primary: #e8e8f0;
+  --text-secondary: #b8b8cc;
+  --text-dim: #8888a0;
+  --text-muted: #5a5a70;
+  --text-inverted: #0a0a0f;
+
+  /* === ACENTOS TEMÁTICOS === */
+  --accent-blood: #8b1a1a;
+  --accent-blood-glow: #c0392b;
+  --accent-blood-dim: #5a1212;
+  --accent-eldritch: #4a1a5c;
+  --accent-eldritch-glow: #7b2d8f;
+  --accent-madness: #9b59b6;
+  --accent-madness-glow: #bb77d6;
+  --accent-void: #1a0a2a;
+  --accent-void-glow: #3a1a5a;
+
+  /* === STATUS / BARRAS === */
+  --hp-color: #e74c3c;
+  --hp-color-glow: #ff6b6b;
+  --hp-bg: #2d0a0a;
+  --sanity-high: #2ecc71;
+  --sanity-high-glow: #4ade80;
+  --sanity-mid: #f39c12;
+  --sanity-mid-glow: #fbbf24;
+  --sanity-low: #e74c3c;
+  --sanity-low-glow: #f87171;
+  --sanity-critical: #8b1a1a;
+  --stress-color: #9b59b6;
+  --xp-color: #3498db;
+  --xp-color-glow: #60a5fa;
+
+  /* === BORDAS E DIVISORES === */
+  --border-subtle: #2a2a3a;
+  --border-default: #3a3a4a;
+  --border-bright: #4a4a5a;
+  --border-blood: #5a1a1a;
+  --border-eldritch: #5a1a5a;
+  --border-glow: #7b2d8f;
+
+  /* === SOMBRAS === */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.7);
+  --shadow-glow-blood: 0 0 20px rgba(192, 57, 43, 0.3);
+  --shadow-glow-eldritch: 0 0 20px rgba(123, 45, 143, 0.3);
+  --shadow-glow-madness: 0 0 20px rgba(155, 89, 182, 0.3);
+  --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+
+  /* === TIPOGRAFIA === */
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
+  --font-ui: 'IBM Plex Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-header: 'Cinzel', 'IM Fell Great Primer', Georgia, serif;
+
+  --fs-xs: 0.65rem;    /* 10.4px */
+  --fs-sm: 0.75rem;    /* 12px */
+  --fs-base: 0.875rem; /* 14px */
+  --fs-md: 1rem;       /* 16px */
+  --fs-lg: 1.125rem;   /* 18px */
+  --fs-xl: 1.25rem;    /* 20px */
+  --fs-2xl: 1.5rem;    /* 24px */
+  --fs-3xl: 2rem;      /* 32px */
+  --fs-4xl: 2.5rem;    /* 40px */
+
+  --lh-tight: 1.2;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.7;
+  --lh-code: 1.6;
+
+  /* === ESPAÇAMENTO (base 4px) === */
+  --space-0: 0;
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+
+  /* === RAIOS DE BORDA === */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* === TRANSIÇÕES === */
+  --transition-fast: 100ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+  --transition-glow: 500ms ease-in-out;
+
+  /* === Z-INDEX === */
+  --z-base: 1;
+  --z-dropdown: 10;
+  --z-modal: 100;
+  --z-toast: 200;
+  --z-tooltip: 300;
+  --z-debug: 9999;
+
+  /* === LAYOUT === */
+  --header-height: 4rem;
+  --footer-height: 3rem;
+  --panel-width: 22rem;
+  --log-min-height: 20rem;
+  --input-height: 3rem;
+
+  /* === EFEITOS ESPECIAIS === */
+  --scanline-opacity: 0.03;
+  --vignette-opacity: 0.4;
+  --glitch-intensity: 0;
+  --madness-hue-rotate: 0deg;
+}
+
+/* === FORÇAR TEMA HORROR (Padrão do jogo) === */
+html[data-theme="horror"] {
+  /* Já é o padrão, mas garante consistência */
+}
+
+/* === ESTADOS DE SANIDADE - Variáveis dinâmicas === */
+html[data-sanity="high"] {
+  --sanity-current: var(--sanity-high);
+  --sanity-current-glow: var(--sanity-high-glow);
+  --border-sanity: var(--sanity-high);
+}
+
+html[data-sanity="mid"] {
+  --sanity-current: var(--sanity-mid);
+  --sanity-current-glow: var(--sanity-mid-glow);
+  --border-sanity: var(--sanity-mid);
+}
+
+html[data-sanity="low"] {
+  --sanity-current: var(--sanity-low);
+  --sanity-current-glow: var(--sanity-low-glow);
+  --border-sanity: var(--sanity-low);
+}
+
+html[data-sanity="critical"] {
+  --sanity-current: var(--sanity-critical);
+  --sanity-current-glow: var(--accent-blood-glow);
+  --border-sanity: var(--sanity-critical);
+}
+
+/* === EFEITOS DE BAIXA SANIDADE === */
+html[data-sanity="low"],
+html[data-sanity="critical"] {
+  --glitch-intensity: 1;
+  --madness-hue-rotate: 10deg;
+}
+
+html[data-sanity="critical"] {
+  --glitch-intensity: 2;
+  --madness-hue-rotate: 25deg;
+  --scanline-opacity: 0.08;
+  --vignette-opacity: 0.6;
+}

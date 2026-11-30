@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="horror" data-sanity="high" data-game-state="setup" data-mode="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RPG Textual Lovecraftiano - Horror Cósmico no Navegador">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>O Chamado das Profundezas | RPG Lovecraftiano</title>
+
+  <!-- Preconnect para fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Fontes -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/themes.css">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐙%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <!-- === HEADER === -->
+  <header class="header" role="banner">
+    <h1 class="header-title">O Chamado das Profundezas</h1>
+    <div class="header-status" role="status" aria-live="polite">
+      <div class="status-item" id="status-sanity" title="Sanidade">
+        <span class="status-label">SAN</span>
+        <span class="status-value" id="sanity-display">100/100</span>
+      </div>
+      <div class="status-item" id="status-hp" title="Pontos de Vida">
+        <span class="status-label">HP</span>
+        <span class="status-value" id="hp-display">10/10</span>
+      </div>
+      <div class="status-item" id="status-turn" title="Turno atual">
+        <span class="status-label">Turno</span>
+        <span class="status-value" id="turn-display">0</span>
+      </div>
+      <div class="status-item" id="status-location" title="Localização atual">
+        <span class="status-label">Local</span>
+        <span class="status-value" id="location-display">—</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- === MAIN LAYOUT === -->
+  <main class="main" role="main">
+    <!-- Painel Esquerdo: Personagem -->
+    <aside class="panel panel-left" id="panel-left" aria-label="Personagem e Atributos">
+      <div class="panel-header">
+        <h2 class="panel-title">Investigador</h2>
+        <button class="panel-toggle" id="toggle-left" aria-label="Colapsar painel do personagem" aria-expanded="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+      <div class="panel-content">
+        <!-- Identidade -->
+        <section class="panel-section" id="section-identity">
+          <h3 class="panel-section-title">Identidade</h3>
+          <div class="identity-grid">
+            <div class="identity-item">
+              <span class="identity-label">Nome</span>
+              <span class="identity-value" id="char-name">—</span>
+            </div>
+            <div class="identity-item">
+              <span class="identity-label">Ocupação</span>
+              <span class="identity-value" id="char-occupation">—</span>
+            </div>
+            <div class="identity-item">
+              <span class="identity-label">Nível</span>
+              <span class="identity-value" id="char-level">1</span>
+            </div>
+            <div class="identity-item">
+              <span class="identity-label">XP</span>
+              <span class="identity-value" id="char-xp">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Atributos -->
+        <section class="panel-section" id="section-attributes">
+          <h3 class="panel-section-title">Atributos</h3>
+          <div class="attributes-grid" id="attributes-grid">
+            <!-- Preenchido via JS -->
+          </div>
+        </section>
+
+        <!-- Barras de Status -->
+        <section class="panel-section" id="section-vitals">
+          <h3 class="panel-section-title">Vitais</h3>
+          <div class="stat-bar stat-bar-hp" id="bar-hp">
+            <div class="stat-bar-header">
+              <span class="stat-bar-label">Vida</span>
+              <span class="stat-bar-value" id="hp-text">10/10</span>
+            </div>
+            <div class="stat-bar-track" role="progressbar" aria-valuenow="10" aria-valuemin="0" aria-valuemax="10" aria-label="Pontos de vida">
+              <div class="stat-bar-fill" id="hp-fill" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="stat-bar stat-bar-sanity" id="bar-sanity">
+            <div class="stat-bar-header">
+              <span class="stat-bar-label">Sanidade</span>
+              <span class="stat-bar-value" id="sanity-text">100/100</span>
+            </div>
+            <div class="stat-bar-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Sanidade">
+              <div class="stat-bar-fill" id="sanity-fill" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="stat-bar stat-bar-stress" id="bar-stress">
+            <div class="stat-bar-header">
+              <span class="stat-bar-label">Estresse</span>
+              <span class="stat-bar-value" id="stress-text">0/100</span>
+            </div>
+            <div class="stat-bar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Estresse">
+              <div class="stat-bar-fill" id="stress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-bar stat-bar-xp" id="bar-xp">
+            <div class="stat-bar-header">
+              <span class="stat-bar-label">Experiência</span>
+              <span class="stat-bar-value" id="xp-text">0/100</span>
+            </div>
+            <div class="stat-bar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Experiência">
+              <div class="stat-bar-fill" id="xp-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Condições -->
+        <section class="panel-section" id="section-conditions">
+          <h3 class="panel-section-title">Condições</h3>
+          <div class="conditions-list" id="conditions-list">
+            <p class="text-dim" style="font-size: var(--fs-sm); text-align: center;">Nenhuma condição ativa</p>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Painel Central: Log Narrativo -->
+    <div class="center-panel">
+      <div class="log-container" id="log-container" role="log" aria-live="polite" aria-atomic="false">
+        <div class="log-header">
+          <h2 class="log-title">Crônica</h2>
+          <div class="log-controls">
+            <button class="btn btn-sm btn-icon" id="btn-clear-log" aria-label="Limpar log" title="Limpar log (mantém histórico)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+            <button class="btn btn-sm btn-icon" id="btn-pause" aria-label="Pausar jogo" title="Pausar/Retomar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </button>
+            <button class="btn btn-sm btn-icon" id="btn-settings" aria-label="Configurações" title="Configurações">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="log-content" id="log-content" tabindex="0" role="feed">
+          <!-- Entradas de log inseridas via JS -->
+        </div>
+      </div>
+
+      <!-- Container de Escolhas/Ações -->
+      <div class="choices-container" id="choices-container" role="region" aria-label="Ações disponíveis">
+        <!-- Botões de escolha inseridos via JS -->
+      </div>
+    </div>
+
+    <!-- Painel Direito: Inventário, Mapa, Lore -->
+    <aside class="panel panel-right" id="panel-right" aria-label="Inventário, Mapa e Descobertas">
+      <div class="panel-header">
+        <h2 class="panel-title">Recursos</h2>
+        <button class="panel-toggle" id="toggle-right" aria-label="Colapsar painel de recursos" aria-expanded="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+      <div class="panel-content">
+        <!-- Abas -->
+        <div class="panel-tabs" role="tablist" aria-label="Abas de recursos">
+          <button class="panel-tab active" role="tab" aria-selected="true" aria-controls="tab-inventory" id="tab-btn-inventory" data-tab="inventory">Inventário</button>
+          <button class="panel-tab" role="tab" aria-selected="false" aria-controls="tab-map" id="tab-btn-map" data-tab="map">Mapa</button>
+          <button class="panel-tab" role="tab" aria-selected="false" aria-controls="tab-lore" id="tab-btn-lore" data-tab="lore">Descobertas</button>
+        </div>
+
+        <!-- Aba Inventário -->
+        <div class="panel-tabpanel" role="tabpanel" id="tab-inventory" aria-labelledby="tab-btn-inventory">
+          <section class="panel-section">
+            <h3 class="panel-section-title">Equipado</h3>
+            <div class="equipped-slots" id="equipped-slots">
+              <div class="inventory-slot equipped" data-slot="weapon" title="Arma">
+                <span class="item-type weapon"></span>
+                <span class="item-icon">⚔️</span>
+                <span class="item-name">—</span>
+              </div>
+              <div class="inventory-slot equipped" data-slot="armor" title="Armadura">
+                <span class="item-type armor"></span>
+                <span class="item-icon">🛡️</span>
+                <span class="item-name">—</span>
+              </div>
+              <div class="inventory-slot equipped" data-slot="accessory" title="Acessório">
+                <span class="item-type misc"></span>
+                <span class="item-icon">📿</span>
+                <span class="item-name">—</span>
+              </div>
+            </div>
+          </section>
+          <section class="panel-section">
+            <h3 class="panel-section-title">Mochila</h3>
+            <div class="inventory-grid" id="inventory-grid">
+              <!-- Slots preenchidos via JS -->
+            </div>
+          </section>
+        </div>
+
+        <!-- Aba Mapa -->
+        <div class="panel-tabpanel hidden" role="tabpanel" id="tab-map" aria-labelledby="tab-btn-map" hidden>
+          <section class="panel-section">
+            <div class="map-container">
+              <canvas class="map-canvas" id="map-canvas" width="300" height="300" aria-label="Mapa da área atual"></canvas>
+            </div>
+            <div class="map-legend" id="map-legend">
+              <!-- Legenda gerada via JS -->
+            </div>
+          </section>
+        </div>
+
+        <!-- Aba Lore/Descobertas -->
+        <div class="panel-tabpanel hidden" role="tabpanel" id="tab-lore" aria-labelledby="tab-btn-lore" hidden>
+          <section class="panel-section">
+            <h3 class="panel-section-title">Fragmentos de Conhecimento</h3>
+            <div class="lore-list" id="lore-list">
+              <p class="text-dim" style="font-size: var(--fs-sm); text-align: center;">Nenhuma descoberta ainda</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- === INPUT AREA === -->
+  <div class="input-container" id="input-container" role="form" aria-label="Ações do jogador">
+    <div class="input-wrapper">
+      <input
+        type="text"
+        class="input-field"
+        id="input-field"
+        placeholder="Digite sua ação ou escolha uma opção acima..."
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Comando do jogador"
+        aria-describedby="input-hint"
+      >
+      <div class="input-actions">
+        <button class="btn btn-primary" id="btn-submit" aria-label="Enviar ação">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+        <button class="btn btn-icon" id="btn-dice" aria-label="Rolar dados" title="Rolar dados (d20)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+            <path d="M16 2v20"></path>
+            <path d="M2 16h20"></path>
+            <circle cx="8" cy="8" r="1.5"></circle>
+            <circle cx="16" cy="16" r="1.5"></circle>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <p class="sr-only" id="input-hint">Pressione Enter para enviar, setas para navegar no histórico</p>
+  </div>
+
+  <!-- === FOOTER === -->
+  <footer class="footer" role="contentinfo">
+    <span id="version-display">v0.1.0-alpha</span>
+    <a href="#" class="footer-link" id="link-github">GitHub</a>
+    <a href="#" class="footer-link" id="link-changelog">Changelog</a>
+    <a href="#" class="footer-link" id="link-credits">Créditos</a>
+    <span id="api-status" class="api-status">IA: Desconectada</span>
+  </footer>
+
+  <!-- === MODAL: CRIAÇÃO DE PERSONAGEM === -->
+  <div class="modal-overlay" id="modal-chargen" role="dialog" aria-modal="true" aria-labelledby="chargen-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="chargen-title">Criar Investigador</h2>
+        <button class="modal-close" id="chargen-close" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-content">
+        <!-- Passo 1: Nome e Ocupação -->
+        <div class="char-creation-step active" id="step-identity" data-step="1">
+          <h3 class="char-creation-title">Quem é você?</h3>
+          <p class="char-creation-subtitle">Defina a identidade do seu investigador</p>
+
+          <div class="form-group">
+            <label for="chargen-name" class="form-label">Nome</label>
+            <input type="text" id="chargen-name" class="input-field" placeholder="Digite seu nome..." maxlength="30" autocomplete="off">
+          </div>
+
+          <div class="form-group">
+            <label for="chargen-occupation" class="form-label">Ocupação</label>
+            <select id="chargen-occupation" class="input-field">
+              <option value="">Selecione uma ocupação</option>
+              <option value="professor">Professor Universitário</option>
+              <option value="detective">Detetive Particular</option>
+              <option value="journalist">Jornalista Investigativo</option>
+              <option value="doctor">Médico</option>
+              <option value="occultist">Ocultista</option>
+              <option value="veteran">Veterano de Guerra</option>
+              <option value="artist">Artista Perturbado</option>
+              <option value="librarian">Bibliotecário</option>
+              <option value="custom">Outra (personalizada)</option>
+            </select>
+          </div>
+
+          <div class="form-group hidden" id="chargen-custom-occupation-group">
+            <label for="chargen-custom-occupation" class="form-label">Ocupação Personalizada</label>
+            <input type="text" id="chargen-custom-occupation" class="input-field" placeholder="Digite sua ocupação..." maxlength="30">
+          </div>
+        </div>
+
+        <!-- Passo 2: Atributos (Point Buy) -->
+        <div class="char-creation-step" id="step-attributes" data-step="2">
+          <h3 class="char-creation-title">Distribua seus Atributos</h3>
+          <p class="char-creation-subtitle">Você tem <strong id="points-remaining">12</strong> pontos para distribuir (base 8, máx 15)</p>
+
+          <div class="point-buy-container" id="point-buy-container">
+            <!-- Linhas de atributos geradas via JS -->
+          </div>
+        </div>
+
+        <!-- Passo 3: Equipamento Inicial -->
+        <div class="char-creation-step" id="step-equipment" data-step="3">
+          <h3 class="char-creation-title">Equipamento Inicial</h3>
+          <p class="char-creation-subtitle">Escolha um kit de equipamentos</p>
+
+          <div class="equipment-kits" id="equipment-kits">
+            <!-- Kits gerados via JS -->
+          </div>
+        </div>
+
+        <!-- Passo 4: Confirmação -->
+        <div class="char-creation-step" id="step-confirm" data-step="4">
+          <h3 class="char-creation-title">Confirme seu Investigador</h3>
+          <p class="char-creation-subtitle">Revise suas escolhas antes de começar</p>
+
+          <div class="confirm-summary" id="confirm-summary">
+            <!-- Resumo gerado via JS -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="chargen-prev" disabled>Voltar</button>
+        <button class="btn btn-primary" id="chargen-next">Próximo</button>
+        <button class="btn btn-primary hidden" id="chargen-start">Iniciar Jogo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- === MODAL: CONFIGURAÇÕES === -->
+  <div class="modal-overlay" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settings-title">Configurações</h2>
+        <button class="modal-close" id="settings-close" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-content">
+        <section class="settings-section">
+          <h3 class="settings-section-title">API de IA</h3>
+          <div class="form-group">
+            <label for="settings-api-key" class="form-label">Chave API Gemini</label>
+            <div class="input-wrapper">
+              <input type="password" id="settings-api-key" class="input-field" placeholder="Cole sua chave API aqui..." autocomplete="new-password">
+              <button class="btn btn-icon" id="settings-toggle-key" aria-label="Mostrar/ocultar chave">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <p class="form-hint">Obtenha uma chave gratuita em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></p>
+          </div>
+          <div class="form-group">
+            <button type="button" class="btn" id="settings-test-ai">Testar conexão</button>
+            <p class="form-hint ai-test-result" id="settings-ai-result" role="status"></p>
+          </div>
+          <div class="form-group">
+            <label class="form-label checkbox-label">
+              <input type="checkbox" id="settings-use-local" class="checkbox-input">
+              <span class="checkbox-custom"></span>
+              Usar modo offline (sem IA)
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="settings-section-title">Visual</h3>
+          <div class="form-group">
+            <label for="settings-theme" class="form-label">Tema</label>
+            <select id="settings-theme" class="input-field">
+              <option value="horror">Horror (Padrão)</option>
+              <option value="innsmouth">Innsmouth</option>
+              <option value="arkham">Arkham</option>
+              <option value="dunwich">Dunwich</option>
+              <option value="kingsport">Kingsport</option>
+              <option value="high-contrast">Alto Contraste</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label checkbox-label">
+              <input type="checkbox" id="settings-reduced-motion" class="checkbox-input">
+              <span class="checkbox-custom"></span>
+              Reduzir animações
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label checkbox-label">
+              <input type="checkbox" id="settings-scanlines" class="checkbox-input" checked>
+              <span class="checkbox-custom"></span>
+              Efeito scanlines
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="settings-section-title">Jogo</h3>
+          <div class="form-group">
+            <label for="settings-difficulty" class="form-label">Dificuldade</label>
+            <select id="settings-difficulty" class="input-field">
+              <option value="easy">Fácil</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Difícil</option>
+              <option value="insane">Insano</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label checkbox-label">
+              <input type="checkbox" id="settings-auto-save" class="checkbox-input" checked>
+              <span class="checkbox-custom"></span>
+              Auto-save a cada turno
+            </label>
+          </div>
+          <div class="form-group">
+            <label class="form-label checkbox-label">
+              <input type="checkbox" id="settings-sound" class="checkbox-input">
+              <span class="checkbox-custom"></span>
+              Efeitos sonoros (em breve)
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="settings-section-title">Dados</h3>
+          <div class="form-group">
+            <button class="btn btn-danger" id="settings-clear-save">Apagar Save</button>
+            <button class="btn" id="settings-export-save">Exportar Save</button>
+            <button class="btn" id="settings-import-save">Importar Save</button>
+            <input type="file" id="settings-import-file" accept=".json" hidden>
+          </div>
+        </section>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="settings-save">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- === TOAST CONTAINER === -->
+  <div class="toast-container" id="toast-container" role="region" aria-label="Notificações" aria-live="polite"></div>
+
+  <!-- === LOADING OVERLAY === -->
+  <div class="loading-overlay hidden" id="loading-overlay" role="status" aria-live="assertive">
+    <div class="loading-spinner"></div>
+    <p class="loading-text" id="loading-text">Processando...</p>
+  </div>
+
+  <!-- === JAVASCRIPT === -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

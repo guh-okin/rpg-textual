@@ -1,0 +1,449 @@
+/* ========================================
+   TEMAS ADICIONAIS E VARIAÇÕES
+   ======================================== */
+
+/* === TEMA: INNSMOUTH (Verde-doentio, aquático) === */
+html[data-theme="innsmouth"] {
+  --bg-deep: #05100a;
+  --bg-deep-rgb: 5, 16, 10;
+  --bg-panel: #0a1a10;
+  --bg-panel-rgb: 10, 26, 16;
+  --bg-panel-hover: #0f2a18;
+  --bg-input: #102518;
+  --bg-input-focus: #153020;
+  --bg-button: #153020;
+  --bg-button-hover: #1a4028;
+  --bg-button-active: #205030;
+
+  --text-primary: #c8e8d0;
+  --text-secondary: #8ec8a0;
+  --text-dim: #5aa870;
+  --text-muted: #3a7850;
+
+  --accent-blood: #2d6a3a;
+  --accent-blood-glow: #3da850;
+  --accent-blood-dim: #1a4a25;
+  --accent-eldritch: #0a5a2a;
+  --accent-eldritch-glow: #1a8a4a;
+  --accent-madness: #2d8a5a;
+  --accent-madness-glow: #4ad88a;
+  --accent-void: #052010;
+  --accent-void-glow: #0a4020;
+
+  --hp-color: #3da850;
+  --hp-color-glow: #5ad870;
+  --hp-bg: #0a2a15;
+  --sanity-high: #4ad88a;
+  --sanity-high-glow: #6ae8a0;
+  --sanity-mid: #c8a83a;
+  --sanity-mid-glow: #e8c85a;
+  --sanity-low: #d85a3a;
+  --sanity-low-glow: #e87a5a;
+
+  --border-subtle: #1a4a30;
+  --border-default: #2a6a40;
+  --border-bright: #3a8a50;
+  --border-blood: #2d6a3a;
+  --border-eldritch: #1a6a3a;
+  --border-glow: #3da850;
+
+  --shadow-glow-blood: 0 0 20px rgba(61, 168, 80, 0.3);
+  --shadow-glow-eldritch: 0 0 20px rgba(26, 138, 74, 0.3);
+  --shadow-glow-madness: 0 0 20px rgba(74, 216, 138, 0.3);
+}
+
+/* === TEMA: ARKHAM (Acadêmico, sépia envelhecido) === */
+html[data-theme="arkham"] {
+  --bg-deep: #1a1510;
+  --bg-deep-rgb: 26, 21, 16;
+  --bg-panel: #252018;
+  --bg-panel-rgb: 37, 32, 24;
+  --bg-panel-hover: #30281e;
+  --bg-input: #2d251c;
+  --bg-input-focus: #3a2e22;
+  --bg-button: #352c20;
+  --bg-button-hover: #453828;
+  --bg-button-active: #554430;
+
+  --text-primary: #e8e0d0;
+  --text-secondary: #c8b8a0;
+  --text-dim: #a89880;
+  --text-muted: #887860;
+
+  --accent-blood: #8a4a2a;
+  --accent-blood-glow: #c86a3a;
+  --accent-blood-dim: #5a301a;
+  --accent-eldritch: #6a5a2a;
+  --accent-eldritch-glow: #a8984a;
+  --accent-madness: #8a6a3a;
+  --accent-madness-glow: #c8a85a;
+  --accent-void: #2a2015;
+  --accent-void-glow: #4a3820;
+
+  --hp-color: #c86a3a;
+  --hp-color-glow: #e88a5a;
+  --hp-bg: #3a2010;
+  --sanity-high: #8ac86a;
+  --sanity-high-glow: #a8e88a;
+  --sanity-mid: #c8a83a;
+  --sanity-mid-glow: #e8c85a;
+  --sanity-low: #c86a3a;
+  --sanity-low-glow: #e88a5a;
+
+  --border-subtle: #4a4030;
+  --border-default: #5a5038;
+  --border-bright: #6a6040;
+  --border-blood: #6a3a20;
+  --border-eldritch: #5a4a20;
+  --border-glow: #8a7a3a;
+
+  --shadow-glow-blood: 0 0 20px rgba(200, 106, 58, 0.3);
+  --shadow-glow-eldritch: 0 0 20px rgba(168, 152, 74, 0.3);
+  --shadow-glow-madness: 0 0 20px rgba(200, 168, 90, 0.3);
+
+  --font-header: 'IM Fell Great Primer', 'Cinzel', Georgia, serif;
+  --font-ui: 'IM Fell English', 'IBM Plex Sans', serif;
+}
+
+/* === TEMA: DUNWICH (Rural, terroso, opressivo) === */
+html[data-theme="dunwich"] {
+  --bg-deep: #15100a;
+  --bg-deep-rgb: 21, 16, 10;
+  --bg-panel: #201810;
+  --bg-panel-rgb: 32, 24, 16;
+  --bg-panel-hover: #2a2015;
+  --bg-input: #302518;
+  --bg-input-focus: #3d2d1e;
+  --bg-button: #3a2d1e;
+  --bg-button-hover: #4a3a25;
+  --bg-button-active: #5a452c;
+
+  --text-primary: #e8d8c0;
+  --text-secondary: #c8b090;
+  --text-dim: #a89070;
+  --text-muted: #887050;
+
+  --accent-blood: #7a3a1a;
+  --accent-blood-glow: #b85a2a;
+  --accent-blood-dim: #4a2010;
+  --accent-eldritch: #5a4a1a;
+  --accent-eldritch-glow: #988a3a;
+  --accent-madness: #8a5a2a;
+  --accent-madness-glow: #c88a4a;
+  --accent-void: #1a150a;
+  --accent-void-glow: #3a2a15;
+
+  --hp-color: #b85a2a;
+  --hp-color-glow: #d87a4a;
+  --hp-bg: #3a1a0a;
+  --sanity-high: #8ac86a;
+  --sanity-high-glow: #a8e88a;
+  --sanity-mid: #c8a83a;
+  --sanity-mid-glow: #e8c85a;
+  --sanity-low: #b85a2a;
+  --sanity-low-glow: #d87a4a;
+
+  --border-subtle: #4a3a2a;
+  --border-default: #5a4a30;
+  --border-bright: #6a5a38;
+  --border-blood: #5a2a15;
+  --border-eldritch: #4a3a15;
+  --border-glow: #7a6a2a;
+
+  --shadow-glow-blood: 0 0 20px rgba(184, 90, 42, 0.3);
+  --shadow-glow-eldritch: 0 0 20px rgba(152, 138, 58, 0.3);
+  --shadow-glow-madness: 0 0 20px rgba(200, 138, 74, 0.3);
+}
+
+/* === TEMA: KINGSPORT (Costeiro, neblina, azul-frio) === */
+html[data-theme="kingsport"] {
+  --bg-deep: #080a15;
+  --bg-deep-rgb: 8, 10, 21;
+  --bg-panel: #101525;
+  --bg-panel-rgb: 16, 21, 37;
+  --bg-panel-hover: #181e35;
+  --bg-input: #1a2030;
+  --bg-input-focus: #202840;
+  --bg-button: #1e253a;
+  --bg-button-hover: #28304a;
+  --bg-button-active: #303855;
+
+  --text-primary: #c8d0e8;
+  --text-secondary: #98a8c8;
+  --text-dim: #6878a8;
+  --text-muted: #485888;
+
+  --accent-blood: #3a4a8a;
+  --accent-blood-glow: #5a6ac8;
+  --accent-blood-dim: #202a5a;
+  --accent-eldritch: #2a3a6a;
+  --accent-eldritch-glow: #4a5a98;
+  --accent-madness: #4a5a8a;
+  --accent-madness-glow: #6a7ac8;
+  --accent-void: #0a1020;
+  --accent-void-glow: #15203a;
+
+  --hp-color: #c85a5a;
+  --hp-color-glow: #e87a7a;
+  --hp-bg: #3a1515;
+  --sanity-high: #6ac89a;
+  --sanity-high-glow: #8ae8ba;
+  --sanity-mid: #c8b85a;
+  --sanity-mid-glow: #e8d87a;
+  --sanity-low: #c86a6a;
+  --sanity-low-glow: #e88a8a;
+
+  --border-subtle: #2a3a5a;
+  --border-default: #3a4a6a;
+  --border-bright: #4a5a7a;
+  --border-blood: #3a304a;
+  --border-eldritch: #2a3a5a;
+  --border-glow: #4a5a8a;
+
+  --shadow-glow-blood: 0 0 20px rgba(200, 90, 90, 0.3);
+  --shadow-glow-eldritch: 0 0 20px rgba(74, 90, 152, 0.3);
+  --shadow-glow-madness: 0 0 20px rgba(106, 122, 200, 0.3);
+}
+
+/* === TEMA: HIGH CONTRAST (Acessibilidade) === */
+html[data-theme="high-contrast"] {
+  --bg-deep: #000000;
+  --bg-deep-rgb: 0, 0, 0;
+  --bg-panel: #111111;
+  --bg-panel-rgb: 17, 17, 17;
+  --bg-panel-hover: #222222;
+  --bg-input: #1a1a1a;
+  --bg-input-focus: #2a2a2a;
+  --bg-button: #333333;
+  --bg-button-hover: #444444;
+  --bg-button-active: #555555;
+  --bg-button-danger: #330000;
+  --bg-button-danger-hover: #550000;
+
+  --text-primary: #ffffff;
+  --text-secondary: #cccccc;
+  --text-dim: #999999;
+  --text-muted: #666666;
+  --text-inverted: #000000;
+
+  --accent-blood: #ff3333;
+  --accent-blood-glow: #ff6666;
+  --accent-blood-dim: #cc0000;
+  --accent-eldritch: #aa44ff;
+  --accent-eldritch-glow: #cc77ff;
+  --accent-madness: #cc66ff;
+  --accent-madness-glow: #dd99ff;
+  --accent-void: #220044;
+  --accent-void-glow: #440088;
+
+  --hp-color: #ff3333;
+  --hp-color-glow: #ff6666;
+  --hp-bg: #330000;
+  --sanity-high: #33ff33;
+  --sanity-high-glow: #66ff66;
+  --sanity-mid: #ffff33;
+  --sanity-mid-glow: #ffff66;
+  --sanity-low: #ff3333;
+  --sanity-low-glow: #ff6666;
+
+  --border-subtle: #444444;
+  --border-default: #666666;
+  --border-bright: #999999;
+  --border-blood: #ff3333;
+  --border-eldritch: #aa44ff;
+  --border-glow: #cc77ff;
+
+  --shadow-sm: 0 1px 3px rgba(255, 255, 255, 0.1);
+  --shadow-md: 0 4px 12px rgba(255, 255, 255, 0.15);
+  --shadow-lg: 0 8px 24px rgba(255, 255, 255, 0.2);
+  --shadow-glow-blood: 0 0 20px rgba(255, 51, 51, 0.5);
+  --shadow-glow-eldritch: 0 0 20px rgba(170, 68, 255, 0.5);
+  --shadow-glow-madness: 0 0 20px rgba(204, 102, 255, 0.5);
+
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-ui: system-ui, sans-serif;
+  --font-header: Georgia, serif;
+}
+
+/* === REDUZIR MOVIMENTO (Acessibilidade) === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .log-entry {
+    animation: none;
+  }
+
+  .die {
+    animation: none;
+  }
+
+  .choice-btn::before {
+    transition: none;
+    transform: scaleY(1);
+  }
+
+  .stat-bar-fill {
+    transition: none;
+  }
+
+  .stat-bar-fill::after {
+    animation: none;
+  }
+
+  .lore-entry.new {
+    animation: none;
+  }
+
+  .loading-spinner {
+    animation: none;
+  }
+
+  .glitch,
+  .glitch::before,
+  .glitch::after {
+    animation: none !important;
+  }
+
+  .toast {
+    animation: none;
+  }
+
+  .modal {
+    transition: none;
+  }
+
+  .modal-overlay {
+    transition: none;
+  }
+}
+
+/* === MODO FOCO (Esconde painéis laterais) === */
+html[data-mode="focus"] .panel-left,
+html[data-mode="focus"] .panel-right {
+  display: none;
+}
+
+html[data-mode="focus"] .main {
+  grid-template-columns: 1fr;
+}
+
+/* === ESTADOS DE JOGO === */
+
+/* Jogo não iniciado */
+html[data-game-state="setup"] .input-container,
+html[data-game-state="setup"] .footer {
+  display: none;
+}
+
+/* Jogo em andamento */
+html[data-game-state="playing"] .char-creation-overlay {
+  display: none;
+}
+
+/* Jogo pausado */
+html[data-game-state="paused"] .input-field {
+  background: var(--bg-panel);
+  border-color: var(--sanity-mid);
+}
+
+html[data-game-state="paused"] .input-field::placeholder {
+  color: var(--sanity-mid);
+}
+
+/* Fim de jogo */
+html[data-game-state="ended"] .input-container {
+  display: none;
+}
+
+html[data-game-state="ended"] .log-content::after {
+  content: 'FIM DE JOGO';
+  display: block;
+  text-align: center;
+  padding: var(--space-8);
+  font-family: var(--font-header);
+  font-size: var(--fs-4xl);
+  color: var(--accent-blood-glow);
+  text-shadow: 0 0 30px rgba(192, 57, 43, 0.5);
+  animation: endGamePulse 2s ease-in-out infinite;
+}
+
+@keyframes endGamePulse {
+  0%, 100% { opacity: 1; text-shadow: 0 0 30px rgba(192, 57, 43, 0.5); }
+  50% { opacity: 0.7; text-shadow: 0 0 50px rgba(192, 57, 43, 0.8); }
+}
+
+/* === CLASSES UTILITÁRIAS DE TEMA === */
+.theme-horror { --theme: horror; }
+.theme-innsmouth { --theme: innsmouth; }
+.theme-arkham { --theme: arkham; }
+.theme-dunwich { --theme: dunwich; }
+.theme-kingsport { --theme: kingsport; }
+.theme-high-contrast { --theme: high-contrast; }
+
+/* Aplicar tema via classe no html */
+html.theme-horror { --theme: horror; }
+html.theme-innsmouth { --theme: innsmouth; }
+html.theme-arkham { --theme: arkham; }
+html.theme-dunwich { --theme: dunwich; }
+html.theme-kingsport { --theme: kingsport; }
+html.theme-high-contrast { --theme: high-contrast; }
+
+/* === PRINT STYLES === */
+@media print {
+  .header,
+  .panel-left,
+  .panel-right,
+  .input-container,
+  .footer,
+  .modal-overlay,
+  .toast-container,
+  .loading-overlay {
+    display: none !important;
+  }
+
+  .main {
+    grid-template-columns: 1fr;
+    padding: 0;
+  }
+
+  .log-container {
+    border: none;
+    box-shadow: none;
+    min-height: auto;
+  }
+
+  .log-header {
+    display: none;
+  }
+
+  .log-entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: transparent !important;
+    border-left: none !important;
+    padding: var(--space-2) 0;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  html {
+    background: white;
+    color: black;
+  }
+
+  .panel {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1px solid #ccc;
+    background: #fafafa;
+  }
+}
