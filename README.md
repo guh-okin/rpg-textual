@@ -1,8 +1,8 @@
 # RPG textual Lovecraftiano
 
 ## Como jogar
-Você pode jogar abrindo o link do Github Pages por aqui ou pela descrição do repositório. 
-Github Pages: https://guh-okin.github.io/rpg-textual/
+- Você pode jogar abrindo o link do Github Pages por aqui ou pela descrição do repositório. 
+- Github Pages: https://guh-okin.github.io/rpg-textual/
 
 ## IA (opcional)
 Sem chave, o jogo roda em modo offline (textos prontos).
