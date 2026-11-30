@@ -1,8 +1,3 @@
-/**
- * Sistema de Armazenamento (localStorage)
- * Gerencia saves, configurações e dados persistentes
- */
-
 const STORAGE_KEYS = {
   GAME_SAVE: 'lovecraft_rpg_save',
   SETTINGS: 'lovecraft_rpg_settings',
@@ -35,14 +30,11 @@ const DEFAULT_STATS = {
   createdAt: Date.now()
 };
 
-/**
- * Classe para gerenciar storage
- */
 export class Storage {
   /**
    * Salva estado do jogo
-   * @param {Object} gameState - Estado completo do jogo
-   * @returns {boolean} Sucesso
+   * @param {Object} gameState
+   * @returns {boolean}
    */
   static saveGame(gameState) {
     try {
@@ -58,7 +50,6 @@ export class Storage {
       const serialized = JSON.stringify(saveData);
       localStorage.setItem(STORAGE_KEYS.GAME_SAVE, serialized);
 
-      // Atualiza estatísticas
       this.updateStats({ lastPlayed: Date.now() });
 
       return true;
@@ -71,7 +62,7 @@ export class Storage {
 
   /**
    * Carrega estado do jogo
-   * @returns {Object|null} Estado do jogo ou null se não houver save
+   * @returns {Object|null}
    */
   static loadGame() {
     try {
@@ -80,7 +71,6 @@ export class Storage {
 
       const saveData = JSON.parse(serialized);
 
-      // Validação básica de versão/estrutura
       if (!this.validateSave(saveData)) {
         console.warn('Save inválido ou de versão antiga');
         return null;
@@ -95,7 +85,7 @@ export class Storage {
 
   /**
    * Valida estrutura do save
-   * @param {Object} saveData - Dados do save
+   * @param {Object} saveData
    * @returns {boolean}
    */
   static validateSave(saveData) {
@@ -121,7 +111,7 @@ export class Storage {
 
   /**
    * Exporta save como JSON
-   * @returns {string} JSON do save
+   * @returns {string}
    */
   static exportSave() {
     const saveData = localStorage.getItem(STORAGE_KEYS.GAME_SAVE);
@@ -130,8 +120,8 @@ export class Storage {
 
   /**
    * Importa save de JSON
-   * @param {string} jsonString - JSON do save
-   * @returns {boolean} Sucesso
+   * @param {string} jsonString
+   * @returns {boolean}
    */
   static importSave(jsonString) {
     try {
@@ -149,7 +139,7 @@ export class Storage {
 
   /**
    * Carrega configurações
-   * @returns {Object} Configurações
+   * @returns {Object}
    */
   static loadSettings() {
     try {
@@ -165,7 +155,7 @@ export class Storage {
 
   /**
    * Salva configurações
-   * @param {Object} settings - Configurações parciais ou completas
+   * @param {Object} settings
    * @returns {boolean}
    */
   static saveSettings(settings) {
@@ -180,16 +170,13 @@ export class Storage {
     }
   }
 
-  /**
-   * Reseta configurações para padrão
-   */
   static resetSettings() {
     localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(DEFAULT_SETTINGS));
   }
 
   /**
    * Salva chave API
-   * @param {string} apiKey - Chave da API
+   * @param {string} apiKey
    */
   static saveApiKey(apiKey) {
     if (apiKey) {
@@ -209,7 +196,7 @@ export class Storage {
 
   /**
    * Adiciona entrada ao histórico de jogos
-   * @param {Object} entry - Entrada do histórico
+   * @param {Object} entry
    */
   static addHistoryEntry(entry) {
     try {
@@ -220,7 +207,6 @@ export class Storage {
         id: `game_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
       });
 
-      // Mantém apenas últimos 50
       if (history.length > 50) {
         history.length = 50;
       }
@@ -247,7 +233,7 @@ export class Storage {
 
   /**
    * Atualiza estatísticas globais
-   * @param {Object} updates - Atualizações parciais
+   * @param {Object} updates
    */
   static updateStats(updates) {
     try {
@@ -273,9 +259,6 @@ export class Storage {
     }
   }
 
-  /**
-   * Limpa todos os dados do jogo
-   */
   static clearAll() {
     Object.values(STORAGE_KEYS).forEach(key => {
       localStorage.removeItem(key);
@@ -284,7 +267,7 @@ export class Storage {
 
   /**
    * Verifica espaço disponível no localStorage
-   * @returns {Object} { used, available, percent }
+   * @returns {Object}
    */
   static getStorageInfo() {
     let used = 0;
@@ -293,7 +276,6 @@ export class Storage {
         used += localStorage[key].length + key.length;
       }
     }
-    // localStorage típico: 5MB = ~5,242,880 chars
     const available = 5 * 1024 * 1024;
     return {
       used,
@@ -308,7 +290,6 @@ export class Storage {
    * @param {string} type
    */
   static showToast(message, type = 'info') {
-    // Será implementado via event dispatcher
     window.dispatchEvent(new CustomEvent('toast', {
       detail: { message, type }
     }));

@@ -1,11 +1,5 @@
-/**
- * Renderizador Principal
- * Atualiza toda a UI baseada no estado do jogo
- */
-
 import { formatModifier, getSanityClass, sanitizeHtml, SKILL_LABELS } from '../utils/helpers.js';
 
-/** Escapa texto que vem do jogador ou da IA */
 const esc = value => sanitizeHtml(String(value ?? '')).replace(/"/g, '&quot;');
 
 export class Renderer {
@@ -17,19 +11,14 @@ export class Renderer {
     this.animationFrame = null;
   }
 
-  /**
-   * Inicializa referências DOM
-   */
   init() {
-    // Cache de elementos
     this.elements = {
-      // Header
+
       sanityDisplay: document.getElementById('sanity-display'),
       hpDisplay: document.getElementById('hp-display'),
       turnDisplay: document.getElementById('turn-display'),
       locationDisplay: document.getElementById('location-display'),
 
-      // Painel esquerdo
       charName: document.getElementById('char-name'),
       charOccupation: document.getElementById('char-occupation'),
       charLevel: document.getElementById('char-level'),
@@ -45,49 +34,36 @@ export class Renderer {
       xpText: document.getElementById('xp-text'),
       conditionsList: document.getElementById('conditions-list'),
 
-      // Painel central
       logContent: document.getElementById('log-content'),
       choicesContainer: document.getElementById('choices-container'),
 
-      // Painel direito
       equippedSlots: document.getElementById('equipped-slots'),
       inventoryGrid: document.getElementById('inventory-grid'),
       mapCanvas: document.getElementById('map-canvas'),
       mapLegend: document.getElementById('map-legend'),
       loreList: document.getElementById('lore-list'),
 
-      // Abas
       tabButtons: document.querySelectorAll('.panel-tab'),
       tabPanels: document.querySelectorAll('.panel-tabpanel'),
 
-      // Input
       inputField: document.getElementById('input-field'),
       btnSubmit: document.getElementById('btn-submit'),
 
-      // Status
       apiStatus: document.getElementById('api-status'),
       versionDisplay: document.getElementById('version-display')
     };
 
-    // Configura abas
     this.initTabs();
 
-    // Renderização inicial
     this.renderAll();
   }
 
-  /**
-   * Inicializa sistema de abas
-   */
   initTabs() {
     this.elements.tabButtons.forEach(btn => {
       btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
     });
   }
 
-  /**
-   * Alterna aba ativa
-   */
   switchTab(tabId) {
     this.elements.tabButtons.forEach(btn => {
       const active = btn.dataset.tab === tabId;
@@ -103,11 +79,8 @@ export class Renderer {
     });
   }
 
-  /**
-   * Renderização completa
-   */
   renderAll() {
-    if (!this.engine) return; // ainda não há partida
+    if (!this.engine) return;
     const state = this.engine.getState();
     this.renderHeader(state);
     this.renderCharacterPanel(state);
@@ -119,9 +92,6 @@ export class Renderer {
     this.updateSanityTheme(state);
   }
 
-  /**
-   * Renderiza header
-   */
   renderHeader(state) {
     const { player, meta, world } = state;
 
@@ -131,9 +101,6 @@ export class Renderer {
     this.elements.locationDisplay.textContent = this.formatLocation(player.location);
   }
 
-  /**
-   * Renderiza painel do personagem
-   */
   renderCharacterPanel(state) {
     const { player } = state;
 
@@ -142,13 +109,9 @@ export class Renderer {
     this.elements.charLevel.textContent = player.level;
     this.elements.charXp.textContent = player.xp;
 
-    // Atributos
     this.renderAttributes(player.attributes);
   }
 
-  /**
-   * Renderiza grade de atributos
-   */
   renderAttributes(attributes) {
     const container = this.elements.attributesGrid;
     container.innerHTML = '';
@@ -174,51 +137,37 @@ export class Renderer {
     });
   }
 
-  /**
-   * Renderiza barras vitais
-   */
   renderVitals(state) {
     const { player } = state;
     const derived = player.derived;
 
-    // HP
     const hpPercent = (derived.hp / derived.hpMax) * 100;
     this.elements.hpFill.style.width = `${hpPercent}%`;
     this.elements.hpText.textContent = `${derived.hp}/${derived.hpMax}`;
     this.elements.hpFill.closest('.stat-bar').classList.toggle('stat-bar-critical', hpPercent <= 25);
 
-    // Sanidade
     const sanPercent = (derived.sanidade / derived.sanidadeMax) * 100;
     this.elements.sanityFill.style.width = `${sanPercent}%`;
     this.elements.sanityText.textContent = `${derived.sanidade}/${derived.sanidadeMax}`;
 
-    // Atualiza classe de sanidade para tema
     const sanClass = getSanityClass(derived.sanidade, derived.sanidadeMax);
     this.updateSanityBarColor(sanClass);
 
-    // Estresse
-    const stressPercent = derived.estresse; // 0-100
+    const stressPercent = derived.estresse;
     this.elements.stressFill.style.width = `${stressPercent}%`;
     this.elements.stressText.textContent = `${derived.estresse}/100`;
 
-    // XP
     const xpNeeded = player.level * 100;
     const xpPercent = (player.xp / xpNeeded) * 100;
     this.elements.xpFill.style.width = `${xpPercent}%`;
     this.elements.xpText.textContent = `${player.xp}/${xpNeeded}`;
   }
 
-  /**
-   * Atualiza cor da barra de sanidade
-   */
   updateSanityBarColor(sanClass) {
     this.elements.sanityFill.closest('.stat-bar')
       .classList.toggle('stat-bar-critical', sanClass === 'critical' || sanClass === 'low');
   }
 
-  /**
-   * Renderiza condições
-   */
   renderConditions(state) {
     const container = this.elements.conditionsList;
     const conditions = state.player.conditions;
@@ -237,9 +186,6 @@ export class Renderer {
     `).join('');
   }
 
-  /**
-   * Ícone para tipo de condição
-   */
   getConditionIcon(type) {
     const icons = {
       injury: '🩸',
@@ -256,22 +202,14 @@ export class Renderer {
     return icons[type] || '⚠️';
   }
 
-  /**
-   * Renderiza inventário
-   */
   renderInventory(state) {
     const { player } = state;
 
-    // Equipados
     this.renderEquipped(player);
 
-    // Mochila
     this.renderInventoryGrid(player);
   }
 
-  /**
-   * Renderiza slots equipados
-   */
   renderEquipped(player) {
     const container = this.elements.equippedSlots;
     const slots = [
@@ -301,9 +239,6 @@ export class Renderer {
     });
   }
 
-  /**
-   * Renderiza grade de inventário
-   */
   renderInventoryGrid(player) {
     const container = this.elements.inventoryGrid;
     const maxSlots = player.maxInventorySlots || 15;
@@ -312,7 +247,6 @@ export class Renderer {
         (slot === 'accessory' ? (i.type === 'artifact' || i.type === 'tool') : i.type === slot))
     ));
 
-    // Itens que não aparecem nos slots de equipamento
     const items = player.inventory.filter(i => !inSlot.has(i));
 
     let html = '';
@@ -320,7 +254,6 @@ export class Renderer {
       html += this.createInventorySlot(item);
     });
 
-    // Slots vazios
     const emptySlots = Math.max(0, maxSlots - player.inventory.length);
     for (let i = 0; i < emptySlots; i++) {
       html += '<div class="inventory-slot empty"></div>';
@@ -328,15 +261,11 @@ export class Renderer {
 
     container.innerHTML = html;
 
-    // Adiciona event listeners
     container.querySelectorAll('.inventory-slot:not(.empty)').forEach(slot => {
       slot.addEventListener('click', () => this.onItemClick(slot.dataset.itemId));
     });
   }
 
-  /**
-   * Cria HTML de slot de inventário
-   */
   createInventorySlot(item) {
     const icons = {
       weapon: '⚔️', armor: '🛡️', consumable: '🧪',
@@ -365,9 +294,6 @@ export class Renderer {
     `;
   }
 
-  /**
-   * Renderiza mapa simples
-   */
   renderMap(state) {
     const canvas = this.elements.mapCanvas;
     if (!canvas) return;
@@ -375,11 +301,9 @@ export class Renderer {
     const ctx = canvas.getContext('2d');
     const world = state.world;
 
-    // Limpa
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-input').trim();
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Desenha grade simples
     ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border-subtle').trim();
     ctx.lineWidth = 0.5;
 
@@ -397,7 +321,6 @@ export class Renderer {
       ctx.stroke();
     }
 
-    // Desenha localização do jogador (centro)
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent-eldritch-glow').trim();
@@ -405,7 +328,6 @@ export class Renderer {
     ctx.arc(centerX, centerY, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    // Desenha ameaças próximas
     if (world.activeThreats.length > 0) {
       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent-blood-glow').trim();
       world.activeThreats.forEach((threat, i) => {
@@ -419,13 +341,9 @@ export class Renderer {
       });
     }
 
-    // Legenda
     this.renderMapLegend();
   }
 
-  /**
-   * Renderiza legenda do mapa
-   */
   renderMapLegend() {
     const container = this.elements.mapLegend;
     if (!container) return;
@@ -443,9 +361,6 @@ export class Renderer {
     `).join('');
   }
 
-  /**
-   * Renderiza descobertas (Lore)
-   */
   renderLore(state) {
     const container = this.elements.loreList;
     const lore = state.world.discoveredLore;
@@ -455,7 +370,6 @@ export class Renderer {
       return;
     }
 
-    // Lore texts (em produção viriam de banco de dados)
     const loreTexts = {
       'culto_antigo': 'Fragmentos de rituais dedicados a Dagon. A seita opera em Innsmouth há gerações.',
       'necronomicon_pagina': 'Página rasgada do Necronomicon. "Ph\'nglui mglw\'nafh Cthulhu R\'lyeh wgah\'nagl fhtagn"',
@@ -496,22 +410,15 @@ export class Renderer {
     return 'Desconhecido';
   }
 
-  /**
-   * Atualiza tema baseado na sanidade
-   */
   updateSanityTheme(state) {
     const sanClass = getSanityClass(state.player.derived.sanidade, state.player.derived.sanidadeMax);
     document.documentElement.dataset.sanity = sanClass;
 
     if (sanClass !== this.lastSanityClass) {
       this.lastSanityClass = sanClass;
-      // Trigger CSS transitions
     }
   }
 
-  /**
-   * Formata nome de localização
-   */
   formatLocation(loc) {
     const names = {
       arkham_university: 'Universidade de Miskatonic',
@@ -528,23 +435,16 @@ export class Renderer {
     return names[loc] || loc.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
   }
 
-  /**
-   * Atualiza escolhas na UI
-   */
   updateChoices(choices) {
     this.currentChoices = choices;
     const container = this.elements.choicesContainer;
     container.innerHTML = choices.map(choice => this.createChoiceButton(choice)).join('');
 
-    // Event listeners
     container.querySelectorAll('.choice-btn').forEach(btn => {
       btn.addEventListener('click', () => this.onChoiceClick(btn.dataset.choiceId));
     });
   }
 
-  /**
-   * Cria botão de escolha
-   */
   createChoiceButton(choice) {
     const icons = {
       investigate: '🔍', combat: '⚔️', flee: '🏃',
@@ -566,9 +466,6 @@ export class Renderer {
     `;
   }
 
-  /**
-   * Callback de clique em escolha
-   */
   onChoiceClick(choiceId) {
     const choice = this.currentChoices.find(c => c.id === choiceId);
     if (choice && this.engine) {
@@ -576,16 +473,10 @@ export class Renderer {
     }
   }
 
-  /**
-   * Callback de clique em item
-   */
   onItemClick(itemId) {
     this.engine?.onItemSelected(itemId);
   }
 
-  /**
-   * Atualiza status da API
-   */
   updateApiStatus(connected, model = '') {
     const el = this.elements.apiStatus;
     if (connected) {
@@ -597,9 +488,6 @@ export class Renderer {
     }
   }
 
-  /**
-   * Mostra loading
-   */
   showLoading(text = 'Processando...') {
     const overlay = document.getElementById('loading-overlay');
     const textEl = document.getElementById('loading-text');
@@ -609,9 +497,6 @@ export class Renderer {
     }
   }
 
-  /**
-   * Esconde loading
-   */
   hideLoading() {
     const overlay = document.getElementById('loading-overlay');
     if (overlay) overlay.classList.add('hidden');

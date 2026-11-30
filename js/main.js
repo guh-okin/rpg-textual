@@ -1,8 +1,3 @@
-/**
- * Main Entry Point - O Chamado das Profundezas
- * Inicializa todo o jogo e coordena módulos
- */
-
 import { GameEngine } from './game/engine.js';
 import { Dice } from './utils/dice.js';
 import { Storage } from './utils/storage.js';
@@ -12,10 +7,6 @@ import { LogManager } from './ui/log.js';
 import { PanelManager, ModalManager, ToastManager, ThemeManager } from './ui/panels.js';
 import { InputManager } from './ui/input.js';
 import { Logger, sanitizeHtml, prefersReducedMotion, clamp } from './utils/helpers.js';
-
-// ========================================
-// GAME APP CLASS
-// ========================================
 
 class GameApp {
   constructor() {
@@ -32,31 +23,23 @@ class GameApp {
     this.chargenData = {};
   }
 
-  /**
-   * Inicializa a aplicação
-   */
+  //Iniciar aplicação
   async init() {
     try {
       Logger.info('Iniciando O Chamado das Profundezas...');
 
-      // Inicializa gerenciadores de UI
       this.initUIManagers();
 
-      // Carrega configurações
       this.loadSettings();
 
-      // Configura event listeners globais
       this.setupGlobalEvents();
 
-      // Verifica se há save para continuar
       const save = Storage.loadGame();
       const hasSave = save !== null && !save.meta.gameEnded;
 
       if (hasSave && !this.getUrlParam('new')) {
-        // Pergunta se quer continuar ou novo jogo
         this.showContinueDialog();
       } else {
-        // Inicia criação de personagem
         this.showCharacterCreation();
       }
 
@@ -69,70 +52,51 @@ class GameApp {
     }
   }
 
-  /**
-   * Inicializa gerenciadores de UI
-   */
   initUIManagers() {
-    // Renderizador
-    this.renderer = new Renderer(null); // Engine será setado depois
+    this.renderer = new Renderer(null);
     this.renderer.init();
 
-    // Log Manager
     this.logManager = new LogManager(null);
     this.logManager.init(document.getElementById('log-content'));
 
-    // Painéis
     this.panelManager = new PanelManager();
     this.panelManager.init();
 
-    // Modais
     this.modalManager = new ModalManager();
     this.modalManager.register('chargen', document.getElementById('modal-chargen'));
     this.modalManager.register('settings', document.getElementById('modal-settings'));
 
-    // Toasts
     this.toastManager = new ToastManager();
     this.toastManager.init();
 
-    // Temas
     this.themeManager = new ThemeManager();
     this.themeManager.init();
 
-    // Input
-    this.inputManager = new InputManager(null); // Engine depois
+    this.inputManager = new InputManager(null);
     this.inputManager.init();
 
-    // Conecta toast manager ao Storage
     window.addEventListener('toast', (e) => {
       const { message, type } = e.detail;
       this.toastManager.show(message, type);
     });
   }
 
-  /**
-   * Configura eventos globais
-   */
   setupGlobalEvents() {
-    // Botões do header
     document.getElementById('btn-pause').addEventListener('click', () => this.togglePause());
     document.getElementById('btn-settings').addEventListener('click', () => this.openSettings());
     document.getElementById('btn-clear-log').addEventListener('click', () => this.clearLog());
 
-    // Fechar modais
     document.getElementById('chargen-close').addEventListener('click', () => this.showStartOptions());
 
-    // Navegação de criação de personagem
     document.getElementById('chargen-prev').addEventListener('click', () => this.prevChargenStep());
     document.getElementById('chargen-next').addEventListener('click', () => this.nextChargenStep());
     document.getElementById('chargen-start').addEventListener('click', () => this.startGame());
 
-    // Ocupação customizada
     document.getElementById('chargen-occupation').addEventListener('change', (e) => {
       const customGroup = document.getElementById('chargen-custom-occupation-group');
       customGroup.classList.toggle('hidden', e.target.value !== 'custom');
     });
 
-    // Configurações
     document.getElementById('settings-save').addEventListener('click', () => this.saveSettings());
     document.getElementById('settings-toggle-key').addEventListener('click', () => this.toggleApiKeyVisibility());
     document.getElementById('settings-test-ai').addEventListener('click', () => this.testAI());
@@ -141,34 +105,26 @@ class GameApp {
     document.getElementById('settings-import-save').addEventListener('click', () => document.getElementById('settings-import-file').click());
     document.getElementById('settings-import-file').addEventListener('change', (e) => this.importSave(e));
 
-    // Teclas globais
     document.addEventListener('keydown', (e) => this.handleGlobalKeys(e));
 
   }
 
-  /**
-   * Handler de teclas globais
-   */
   handleGlobalKeys(e) {
-    // F1 - Ajuda
     if (e.key === 'F1') {
       e.preventDefault();
       this.showHelp();
     }
 
-    // F2 - Salvar
     if (e.key === 'F2') {
       e.preventDefault();
       this.engine?.saveGame();
     }
 
-    // F3 - Carregar
     if (e.key === 'F3') {
       e.preventDefault();
       this.engine?.loadGame();
     }
 
-    // Escape - Fecha modais
     if (e.key === 'Escape' && this.modalManager.activeModal) {
       const wasChargen = this.modalManager.activeModal === 'chargen';
       this.modalManager.closeActive();
@@ -176,30 +132,23 @@ class GameApp {
     }
   }
 
-  /**
-   * Carrega configurações
-   */
   loadSettings() {
     const settings = Storage.loadSettings();
 
-    // Aplica tema
     this.themeManager.setTheme(settings.theme);
 
     this.applyReducedMotion(settings.reducedMotion);
 
-    // Aplica scanlines
     const scanlines = document.body;
     if (!settings.scanlines) {
       scanlines.style.setProperty('--scanline-opacity', '0');
     }
 
-    // Preenche chave API se houver
     const apiKey = Storage.loadApiKey();
     if (apiKey) {
       document.getElementById('settings-api-key').value = apiKey;
     }
 
-    // Preenche configurações
     document.getElementById('settings-theme').value = settings.theme;
     document.getElementById('settings-difficulty').value = settings.difficulty;
     document.getElementById('settings-auto-save').checked = settings.autoSave;
@@ -208,9 +157,6 @@ class GameApp {
     document.getElementById('settings-use-local').checked = settings.useLocalAI;
   }
 
-  /**
-   * Mostra diálogo de continuar/novo jogo
-   */
   showContinueDialog() {
     const confirmContinue = confirm(
       'Save anterior detectado.\n\n' +
@@ -225,9 +171,6 @@ class GameApp {
     }
   }
 
-  /**
-   * Mostra criação de personagem
-   */
   showCharacterCreation() {
     this.currentChargenStep = 1;
     this.chargenData = {};
@@ -237,9 +180,6 @@ class GameApp {
     this.modalManager.open('chargen');
   }
 
-  /**
-   * Opções exibidas quando a criação é fechada sem iniciar
-   */
   showStartOptions() {
     this.modalManager.close('chargen');
     if (this.engine) return;
@@ -248,29 +188,22 @@ class GameApp {
     container.firstChild.addEventListener('click', () => this.showCharacterCreation());
   }
 
-  /**
-   * Renderiza passo da criação
-   */
   renderChargenStep(step) {
-    // Esconde todos
     document.querySelectorAll('.char-creation-step').forEach(s => {
       s.classList.remove('active');
       s.style.display = 'none';
     });
 
-    // Mostra atual
     const currentStep = document.getElementById(`step-${this.getStepName(step)}`);
     if (currentStep) {
       currentStep.style.display = 'flex';
       requestAnimationFrame(() => currentStep.classList.add('active'));
     }
 
-    // Atualiza botões
     document.getElementById('chargen-prev').disabled = step === 1;
     document.getElementById('chargen-next').classList.toggle('hidden', step === 4);
     document.getElementById('chargen-start').classList.toggle('hidden', step !== 4);
 
-    // Render específico do passo
     switch (step) {
       case 2: this.renderAttributesStep(); break;
       case 3: this.renderEquipmentStep(); break;
@@ -283,9 +216,6 @@ class GameApp {
     return names[step];
   }
 
-  /**
-   * Passo 2: Atributos (Point Buy)
-   */
   renderAttributesStep() {
     this.chargenData.attributes ||= { for: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 };
     const container = document.getElementById('point-buy-container');
@@ -322,7 +252,6 @@ class GameApp {
 
     container.innerHTML = html;
 
-    // Event listeners
     container.querySelectorAll('.attribute-buy-btn').forEach(btn => {
       btn.addEventListener('click', () => this.modifyAttribute(btn.dataset.attr, parseInt(btn.dataset.delta)));
     });
@@ -330,38 +259,29 @@ class GameApp {
     this.updatePointsRemaining();
   }
 
-  /**
-   * Modifica atributo no point buy
-   */
   modifyAttribute(attr, delta) {
     const attrs = this.chargenData.attributes || { for: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 };
     const current = attrs[attr];
     const newValue = clamp(current + delta, 8, 15);
 
-    // Calcula pontos gastos
     const pointsUsed = Object.values(attrs).reduce((sum, v) => sum + (v - 8), 0) - (current - 8) + (newValue - 8);
 
-    if (pointsUsed > 12) return; // Max 12 pontos
+    if (pointsUsed > 12) return;
 
     attrs[attr] = newValue;
     this.chargenData.attributes = attrs;
 
-    // Atualiza UI
     const row = document.querySelector(`[data-attr="${attr}"]`).closest('.attribute-buy-row');
     row.querySelector('.attribute-buy-current').textContent = newValue;
     const mod = Math.floor((newValue - 10) / 2);
     row.querySelector('.attribute-buy-mod').textContent = mod >= 0 ? `+${mod}` : `${mod}`;
 
-    // Atualiza botões
     row.querySelector('[data-delta="-1"]').disabled = newValue <= 8;
     row.querySelector('[data-delta="1"]').disabled = newValue >= 15;
 
     this.updatePointsRemaining();
   }
 
-  /**
-   * Atualiza pontos restantes
-   */
   updatePointsRemaining() {
     const attrs = this.chargenData.attributes || { for: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 };
     const pointsUsed = Object.values(attrs).reduce((sum, v) => sum + (v - 8), 0);
@@ -369,7 +289,6 @@ class GameApp {
 
     document.getElementById('points-remaining').textContent = remaining;
 
-    // Desabilita botões se sem pontos
     document.querySelectorAll('.attribute-buy-btn[data-delta="1"]').forEach(btn => {
       const attr = btn.dataset.attr;
       const current = attrs[attr];
@@ -377,9 +296,6 @@ class GameApp {
     });
   }
 
-  /**
-   * Passo 3: Equipamento
-   */
   renderEquipmentStep() {
     const container = document.getElementById('equipment-kits');
     const kits = {
@@ -419,9 +335,6 @@ class GameApp {
     document.querySelector(`[data-kit="${kitId}"]`).classList.add('selected');
   }
 
-  /**
-   * Passo 4: Confirmação
-   */
   renderConfirmStep() {
     const { name, occupationName, attributes, equipmentKit } = this.chargenData;
     const kitNames = { academic: 'Acadêmico', investigator: 'Investigador', medical: 'Médico', survival: 'Sobrevivência' };
@@ -440,9 +353,6 @@ class GameApp {
     `;
   }
 
-  /**
-   * Navegação de passos
-   */
   prevChargenStep() {
     if (this.currentChargenStep > 1) {
       this.currentChargenStep--;
@@ -451,7 +361,6 @@ class GameApp {
   }
 
   nextChargenStep() {
-    // Valida passo atual
     if (!this.validateChargenStep(this.currentChargenStep)) return;
 
     if (this.currentChargenStep < 4) {
@@ -502,9 +411,6 @@ class GameApp {
     return names[id] || id;
   }
 
-  /**
-   * Cria o motor do jogo ligado à interface
-   */
   createEngine() {
     const settings = Storage.loadSettings();
     const engine = new GameEngine({
@@ -530,7 +436,6 @@ class GameApp {
       onHelp: () => this.showHelp()
     });
 
-    // Conecta renderer e input ao engine antes de qualquer renderização
     this.engine = engine;
     this.renderer.engine = engine;
     this.inputManager.engine = engine;
@@ -553,9 +458,6 @@ class GameApp {
     this.showCharacterCreation();
   }
 
-  /**
-   * Inicia o jogo
-   */
   async startGame() {
     this.modalManager.close('chargen');
     this.logManager.clearAll();
@@ -573,9 +475,6 @@ class GameApp {
     this.inputManager.focus();
   }
 
-  /**
-   * Carrega jogo salvo
-   */
   async loadGame() {
     this.setGameState('playing');
     const success = await this.createEngine().initialize({ newGame: false });
@@ -583,9 +482,6 @@ class GameApp {
     else this.newGame();
   }
 
-  /**
-   * Salva configurações
-   */
   saveSettings() {
     const settings = {
       theme: document.getElementById('settings-theme').value,
@@ -622,16 +518,10 @@ class GameApp {
     });
   }
 
-  /**
-   * Abre configurações
-   */
   openSettings() {
     this.modalManager.open('settings');
   }
 
-  /**
-   * Faz um pedido curto à IA e mostra o resultado completo
-   */
   async testAI() {
     const button = document.getElementById('settings-test-ai');
     const output = document.getElementById('settings-ai-result');
@@ -654,9 +544,6 @@ class GameApp {
     }
   }
 
-  /**
-   * Toggle visibilidade da chave API
-   */
   toggleApiKeyVisibility() {
     const field = document.getElementById('settings-api-key');
     const btn = document.getElementById('settings-toggle-key');
@@ -667,9 +554,6 @@ class GameApp {
       : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
   }
 
-  /**
-   * Confirma limpar save
-   */
   confirmClearSave() {
     if (confirm('Tem certeza? Isso apagará TODOS os saves e não pode ser desfeito.')) {
       Storage.clearAll();
@@ -678,9 +562,6 @@ class GameApp {
     }
   }
 
-  /**
-   * Exporta save
-   */
   exportSave() {
     const json = Storage.exportSave();
     const blob = new Blob([json], { type: 'application/json' });
@@ -693,9 +574,6 @@ class GameApp {
     this.toastManager.success('Save exportado');
   }
 
-  /**
-   * Importa save
-   */
   importSave(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -713,9 +591,6 @@ class GameApp {
     event.target.value = '';
   }
 
-  /**
-   * Toggle pause
-   */
   togglePause() {
     const current = document.documentElement.dataset.gameState;
     if (!this.engine || !['playing', 'paused'].includes(current)) return;
@@ -727,17 +602,11 @@ class GameApp {
     this.toastManager.info(newState === 'paused' ? 'Jogo pausado' : 'Jogo retomado');
   }
 
-  /**
-   * Limpa log visual
-   */
   clearLog() {
     this.logManager.clearVisual();
     this.toastManager.info('Log limpo (histórico mantido)');
   }
 
-  /**
-   * Mostra ajuda
-   */
   showHelp() {
     const helpText = `
 COMANDOS BÁSICOS:
@@ -791,9 +660,6 @@ DICAS:
     alert(helpText);
   }
 
-  /**
-   * Mostra erro fatal
-   */
   showError(message) {
     document.body.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0a0a0f;color:#e8e8f0;font-family:system-ui;padding:2rem;text-align:center;">
@@ -808,19 +674,11 @@ DICAS:
     `;
   }
 
-  /**
-   * Obtém parâmetro da URL
-   */
   getUrlParam(name) {
     return new URLSearchParams(window.location.search).get(name);
   }
 }
 
-// ========================================
-// INICIALIZAÇÃO
-// ========================================
-
-// Aguarda DOM ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => startApp());
 } else {
@@ -829,9 +687,8 @@ if (document.readyState === 'loading') {
 
 async function startApp() {
   const app = new GameApp();
-  window.gameApp = app; // Para debug no console
+  window.gameApp = app;
   await app.init();
 }
 
-// Exporta para debug
 export { GameApp, Dice, Storage };

@@ -1,15 +1,10 @@
-/**
- * Gerenciador de Painéis Laterais
- * Colapso/expansão, responsividade, estado
- */
-
 export class PanelManager {
   constructor() {
     this.panels = {
       left: { element: null, toggle: null, collapsed: false },
       right: { element: null, toggle: null, collapsed: false }
     };
-    this.breakpoint = 1024; // Mobile breakpoint
+    this.breakpoint = 1024;
   }
 
   init() {
@@ -19,7 +14,6 @@ export class PanelManager {
       panel.toggle?.addEventListener('click', () => this.togglePanel(side));
     });
 
-    // Em telas pequenas os painéis começam recolhidos (o cabeçalho continua visível)
     const media = window.matchMedia(`(max-width: ${this.breakpoint}px)`);
     const apply = () => Object.keys(this.panels).forEach(side => this.setCollapsed(side, media.matches));
     media.addEventListener('change', apply);
@@ -51,9 +45,6 @@ export class PanelManager {
   }
 }
 
-/**
- * Gerenciador de Modais
- */
 export class ModalManager {
   constructor() {
     this.modals = new Map();
@@ -61,41 +52,29 @@ export class ModalManager {
     this.lastFocused = null;
   }
 
-  /**
-   * Registra modal
-   */
   register(id, element) {
     this.modals.set(id, element);
     this.setupModalEvents(id, element);
   }
 
-  /**
-   * Configura eventos do modal
-   */
   setupModalEvents(id, modal) {
     const overlay = modal.closest('.modal-overlay');
     if (!overlay) return;
 
-    // Fechar ao clicar no overlay
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) {
-        if (id !== 'chargen') this.close(id); // evita perder a criação sem querer
+        if (id !== 'chargen') this.close(id);
       }
     });
 
-    // Botão de fechar
     const closeBtn = modal.querySelector('.modal-close');
     if (closeBtn) {
       closeBtn.addEventListener('click', () => this.close(id));
     }
 
-    // Trap focus
     modal.addEventListener('keydown', this.trapFocus.bind(this));
   }
 
-  /**
-   * Abre modal
-   */
   open(id) {
     const modal = this.modals.get(id);
     if (!modal) return;
@@ -109,19 +88,14 @@ export class ModalManager {
     overlay.setAttribute('aria-hidden', 'false');
     modal.setAttribute('aria-hidden', 'false');
 
-    // Foco no primeiro elemento focável
     const focusable = modal.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
     if (focusable) focusable.focus();
 
     this.activeModal = id;
 
-    // Previne scroll do body
     document.body.style.overflow = 'hidden';
   }
 
-  /**
-   * Fecha modal
-   */
   close(id) {
     const modal = this.modals.get(id);
     if (!modal) return;
@@ -135,27 +109,19 @@ export class ModalManager {
 
     this.activeModal = null;
 
-    // Restaura scroll
     document.body.style.overflow = '';
 
-    // Restaura foco
     if (this.lastFocused) {
       this.lastFocused.focus();
     }
   }
 
-  /**
-   * Fecha modal ativo
-   */
   closeActive() {
     if (this.activeModal) {
       this.close(this.activeModal);
     }
   }
 
-  /**
-   * Trap focus dentro do modal
-   */
   trapFocus(e) {
     if (e.key !== 'Tab') return;
 
@@ -178,9 +144,6 @@ export class ModalManager {
     }
   }
 
-  /**
-   * Verifica se modal está aberto
-   */
   isOpen(id) {
     const modal = this.modals.get(id);
     if (!modal) return false;
@@ -189,9 +152,6 @@ export class ModalManager {
   }
 }
 
-/**
- * Gerenciador de Toasts/Notificações
- */
 export class ToastManager {
   constructor() {
     this.container = null;
@@ -199,16 +159,10 @@ export class ToastManager {
     this.maxToasts = 5;
   }
 
-  /**
-   * Inicializa
-   */
   init() {
     this.container = document.getElementById('toast-container');
   }
 
-  /**
-   * Mostra toast
-   */
   show(message, type = 'info', duration = 4000) {
     if (!this.container) this.init();
 
@@ -226,27 +180,20 @@ export class ToastManager {
 
     toast.querySelector('.toast-message').textContent = message;
 
-    // Botão fechar
     toast.querySelector('.toast-close').addEventListener('click', () => this.remove(toast));
 
-    // Adiciona ao container
     this.container.appendChild(toast);
     this.toasts.push(toast);
 
-    // Limita quantidade
     if (this.toasts.length > this.maxToasts) {
       this.remove(this.toasts[0]);
     }
 
-    // Auto remove
     setTimeout(() => this.remove(toast), duration);
 
     return toast;
   }
 
-  /**
-   * Remove toast
-   */
   remove(toast) {
     const index = this.toasts.indexOf(toast);
     if (index !== -1) {
@@ -257,18 +204,12 @@ export class ToastManager {
     setTimeout(() => toast.remove(), 300);
   }
 
-  /**
-   * Métodos de conveniência
-   */
   success(message, duration) { return this.show(message, 'success', duration); }
   warning(message, duration) { return this.show(message, 'warning', duration); }
   error(message, duration) { return this.show(message, 'error', duration); }
   info(message, duration) { return this.show(message, 'info', duration); }
 }
 
-/**
- * Gerenciador de Temas
- */
 export class ThemeManager {
   constructor() {
     this.themes = [
@@ -277,25 +218,17 @@ export class ThemeManager {
     this.currentTheme = 'horror';
   }
 
-  /**
-   * Inicializa
-   */
   init() {
-    // Carrega tema salvo
+
     const saved = localStorage.getItem('lovecraft_rpg_theme');
     if (saved && this.themes.includes(saved)) {
       this.setTheme(saved);
     }
 
-    // Detecta preferência do sistema
     if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-      // O tema horror já é escuro por padrão, não muda
     }
   }
 
-  /**
-   * Define tema
-   */
   setTheme(theme) {
     if (!this.themes.includes(theme)) return false;
 
@@ -303,22 +236,15 @@ export class ThemeManager {
     this.currentTheme = theme;
     localStorage.setItem('lovecraft_rpg_theme', theme);
 
-    // Dispara evento
     window.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
 
     return true;
   }
 
-  /**
-   * Obtém tema atual
-   */
   getTheme() {
     return this.currentTheme;
   }
 
-  /**
-   * Lista temas disponíveis
-   */
   getAvailableThemes() {
     return this.themes.map(id => ({
       id,

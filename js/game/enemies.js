@@ -1,7 +1,3 @@
-/**
- * Bestiário
- */
-
 export const ENEMIES = {
   deep_one: { name: 'Homem-Peixe de Innsmouth', maxHP: 22, ac: 13, damage: '1d6+2', attacks: 1, sanityLoss: '1d6', str: 14, dex: 12, xp: 150 },
   deep_one_hybrid: { name: 'Híbrido de Innsmouth', maxHP: 15, ac: 12, damage: '1d6+1', attacks: 1, sanityLoss: '1d4', str: 13, dex: 13, xp: 75 },

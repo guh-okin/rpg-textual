@@ -1,9 +1,3 @@
-/**
- * Utilitários Gerais
- * Funções auxiliares para formatação, DOM, tempo, etc.
- */
-
-/** Nomes das perícias exibidos ao jogador */
 export const SKILL_LABELS = {
   investigation: 'Investigação', occultism: 'Ocultismo', medicine: 'Medicina', stealth: 'Furtividade',
   willpower: 'Vontade', persuasion: 'Persuasão', perception: 'Percepção', athletics: 'Atletismo',
@@ -23,7 +17,7 @@ export function formatNumber(num) {
 
 /**
  * Formata tempo em ms para string legível
- * @param {number} ms - Milissegundos
+ * @param {number} ms
  * @returns {string}
  */
 export function formatTime(ms) {
@@ -40,8 +34,8 @@ export function formatTime(ms) {
 
 /**
  * Formata timestamp para data/hora legível
- * @param {number} timestamp - Unix timestamp
- * @param {Object} options - Opções do Intl.DateTimeFormat
+ * @param {number} timestamp
+ * @param {Object} options
  * @returns {string}
  */
 export function formatDate(timestamp, options = {}) {
@@ -58,7 +52,7 @@ export function formatDate(timestamp, options = {}) {
 
 /**
  * Gera ID único
- * @param {string} prefix - Prefixo opcional
+ * @param {string} prefix
  * @returns {string}
  */
 export function generateId(prefix = '') {
@@ -113,7 +107,7 @@ export function clamp(value, min, max) {
  * Interpolação linear
  * @param {number} start
  * @param {number} end
- * @param {number} t (0-1)
+ * @param {number} t
  * @returns {number}
  */
 export function lerp(start, end, t) {
@@ -361,7 +355,7 @@ function isObject(item) {
 
 /**
  * Formata modificador de atributo (+2, -1, etc.)
- * @param {number} value - Valor do atributo (3-18)
+ * @param {number} value
  * @returns {string}
  */
 export function formatModifier(value) {
@@ -380,8 +374,8 @@ export function calculateModifier(value) {
 
 /**
  * Obtém cor baseada em porcentagem (verde->amarelo->vermelho)
- * @param {number} percent - 0 a 100
- * @returns {string} CSS color
+ * @param {number} percent
+ * @returns {string}
  */
 export function getHealthColor(percent) {
   if (percent >= 75) return 'var(--sanity-high)';
@@ -406,7 +400,7 @@ export function getSanityClass(current, max) {
 
 /**
  * Formata duração de efeito
- * @param {number} turns - Turnos restantes
+ * @param {number} turns
  * @returns {string}
  */
 export function formatDuration(turns) {
@@ -451,7 +445,7 @@ export async function copyToClipboard(text) {
  */
 export function isMobile() {
   return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
-         (window.innerWidth <= 768);
+    (window.innerWidth <= 768);
 }
 
 /**
@@ -472,8 +466,8 @@ export function prefersDarkTheme() {
 
 /**
  * Obtém variável CSS computada
- * @param {string} varName - Nome da variável (ex: '--bg-deep')
- * @param {Element} element - Elemento de referência
+ * @param {string} varName
+ * @param {Element} element
  * @returns {string}
  */
 export function getCSSVar(varName, element = document.documentElement) {

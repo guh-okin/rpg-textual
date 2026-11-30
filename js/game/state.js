@@ -1,14 +1,5 @@
-/**
- * Estado do Jogo - Gerenciamento centralizado
- * Estado imutável com histórico para undo/redo e save/load
- */
-
 import { deepClone, generateId, calculateModifier } from '../utils/helpers.js';
 import { Dice } from '../utils/dice.js';
-
-// ========================================
-// CONSTANTES E DEFAULTS
-// ========================================
 
 const ATTRIBUTE_NAMES = ['for', 'des', 'con', 'int', 'sab', 'car'];
 const ATTRIBUTE_LABELS = {
@@ -116,13 +107,6 @@ const EQUIPMENT_KITS = {
   }
 };
 
-// ========================================
-// FACTORY FUNCTIONS
-// ========================================
-
-/**
- * Cria estado inicial do jogador
- */
 export function createInitialPlayer(data = {}) {
   const occupation = OCCUPATIONS[data.occupation] || {
     name: data.occupationName || 'Investigador',
@@ -131,21 +115,17 @@ export function createInitialPlayer(data = {}) {
     attributeBonus: {}
   };
 
-  // Atributos base (cópia, para não alterar os dados da criação)
   const attributes = { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10, ...data.attributes };
 
-  // Aplica bônus de ocupação
   Object.entries(occupation.attributeBonus).forEach(([attr, bonus]) => {
     attributes[attr] = Math.min(18, (attributes[attr] || 10) + bonus);
   });
 
-  // Perícias base
   const skills = {};
   SKILL_LIST.forEach(skill => {
-    skills[skill] = occupation.skills.includes(skill) ? 1 : 0; // 1 = proficiente
+    skills[skill] = occupation.skills.includes(skill) ? 1 : 0;
   });
 
-  // Itens iniciais: kit escolhido + itens da ocupação (sem repetir)
   const kit = EQUIPMENT_KITS[data.equipmentKit];
   const inventory = (kit?.items || []).map(item => createItem(item.id, item));
   occupation.startingItems.forEach(itemName => {
@@ -154,7 +134,6 @@ export function createInitialPlayer(data = {}) {
     if (!inventory.some(i => i.id === item.id)) inventory.push(item);
   });
 
-  // Derivados
   const hpMax = 10 + calculateModifier(attributes.con);
   const sanityMax = 100;
 
@@ -169,9 +148,9 @@ export function createInitialPlayer(data = {}) {
       sanidade: sanityMax,
       sanidadeMax: sanityMax,
       estresse: 0,
-      ac: 10 + calculateModifier(attributes.des), // Classe de Armadura
+      ac: 10 + calculateModifier(attributes.des),
       initiative: calculateModifier(attributes.des),
-      speed: 30 // pés
+      speed: 30
     },
     skills,
     inventory,
@@ -180,15 +159,12 @@ export function createInitialPlayer(data = {}) {
     xp: 0,
     level: 1,
     maxInventorySlots: 15,
-    money: 50, // dólares de 1920
-    madnesses: [], // Loucuras permanentes
-    corruption: 0 // Corrupção mítica (0-100)
+    money: 50, 
+    madnesses: [],
+    corruption: 0
   };
 }
 
-/**
- * Cria estado inicial do mundo
- */
 export function createInitialWorld() {
   return {
     currentScene: null,
@@ -199,16 +175,13 @@ export function createInitialWorld() {
     dayCount: 1,
     majorChoices: [],
     visitedLocations: [],
-    worldState: {}, // Flags persistentes do mundo
+    worldState: {}, 
     rumors: [],
     safeHavens: ['arkham_university', 'miskatonic_library'],
-    threatLevel: 1 // 1-10
+    threatLevel: 1 
   };
 }
 
-/**
- * Cria estado inicial de metadados
- */
 export function createInitialMeta() {
   return {
     turnCount: 0,
@@ -218,40 +191,31 @@ export function createInitialMeta() {
     gameVersion: '0.1.0',
     totalPlaytime: 0,
     sessionStart: Date.now(),
-    rngSeed: null // Para replay determinístico
+    rngSeed: null 
   };
 }
 
-/**
- * Cria item
- */
 function createItem(id, overrides = {}) {
   const baseItems = {
-    // Armas
     revolver: { id: 'revolver', name: 'Revólver .38', type: 'weapon', damage: '1d8', range: 15, weight: 1.5, ammo: 6, maxAmmo: 6, currentAmmo: 6, equipped: false },
     shotgun: { id: 'shotgun', name: 'Espingarda', type: 'weapon', damage: '2d6', range: 30, twoHanded: true, weight: 3.5, ammo: 2, maxAmmo: 2, currentAmmo: 2, equipped: false },
     scalpel: { id: 'scalpel', name: 'Bisturi', type: 'weapon', damage: '1d4', finesse: true, weight: 0.2, equipped: false },
 
-    // Armaduras
     bandolier: { id: 'bandolier', name: 'Bandoleira', type: 'armor', acBonus: 1, weight: 2, equipped: false },
     coat: { id: 'coat', name: 'Casaco Pesado', type: 'armor', acBonus: 1, weight: 2, equipped: true },
 
-    // Consumíveis
     medkit: { id: 'medkit', name: 'Kit Médico', type: 'consumable', effect: 'heal_1d8', uses: 3, weight: 1, stackable: true },
     canteen: { id: 'canteen', name: 'Cantil', type: 'consumable', effect: 'reduce_stress_1d6', uses: 3, weight: 1, stackable: true },
     medicine: { id: 'medicine', name: 'Remédios', type: 'consumable', effect: 'cure_poison', uses: 2, weight: 0.5, stackable: true },
     whiskey: { id: 'whiskey', name: 'Garrafa de Whiskey', type: 'consumable', effect: 'sanity_1d6_stress_1d6', uses: 2, weight: 0.8, stackable: true },
 
-    // Ferramentas
     flashlight: { id: 'flashlight', name: 'Lanterna', type: 'tool', description: 'Ilumina 20m', weight: 0.5, equipped: false },
     notebook: { id: 'notebook', name: 'Caderno', type: 'tool', description: 'Para anotações', weight: 0.3, stackable: true },
     lockpick: { id: 'lockpick', name: 'Kit de Lockpick', type: 'tool', bonus: { stealth: 1 }, weight: 0.2 },
 
-    // Artefatos
     amulet: { id: 'amulet', name: 'Amuleto Protetor', type: 'artifact', effect: 'sanity_save_advantage', weight: 0.1, equipped: false },
     grimoire: { id: 'grimoire', name: 'Grimório Fragmentado', type: 'artifact', lore: 'mythos_fragment', weight: 1, readable: true },
 
-    // Genérico
     book_ancient: { id: 'book_ancient', name: 'Livro Antigo', type: 'artifact', lore: 'history_fragment', weight: 1, readable: true }
   };
 
@@ -259,20 +223,15 @@ function createItem(id, overrides = {}) {
   return { ...base, ...overrides, id: overrides.id || id };
 }
 
-/** Itens citados pela IA que já existem mantêm o nome padrão */
 function baseName(text) {
   return /[ A-ZÀ-Ú]/.test(text) ? { name: text } : {};
 }
 
-/**
- * Cria estado completo do jogo
- */
 export function createGameState(playerData = {}) {
   const player = createInitialPlayer(playerData);
   const world = createInitialWorld();
   const meta = createInitialMeta();
 
-  // Equipa itens iniciais apropriados
   autoEquipStartingGear(player);
 
   return {
@@ -283,56 +242,39 @@ export function createGameState(playerData = {}) {
   };
 }
 
-/**
- * Equipa equipamento inicial automaticamente
- */
 function autoEquipStartingGear(player) {
-  // Equipa primeira arma
+
   const weapon = player.inventory.find(i => i.type === 'weapon');
   if (weapon) weapon.equipped = true;
 
-  // Equipa primeira armadura
   const armor = player.inventory.find(i => i.type === 'armor');
   if (armor) armor.equipped = true;
 
-  // Equipa primeiro acessório/artefato
   const accessory = player.inventory.find(i => i.type === 'artifact' || i.type === 'tool');
   if (accessory && !accessory.equipped) accessory.equipped = true;
 }
 
-// ========================================
-// STATE MANAGER CLASS
-// ========================================
-
 export class GameStateManager {
   constructor(initialState = null) {
     this.state = initialState || createGameState();
-    this.history = []; // Para undo
+    this.history = [];
     this.historyIndex = -1;
     this.maxHistory = 50;
-    this.listeners = new Set(); // Observadores
+    this.listeners = new Set();
     this.dirty = false;
   }
 
-  /**
-   * Obtém estado atual (clone imutável)
-   */
   getState() {
     return deepClone(this.state);
   }
 
-  /**
-   * Obtém referência direta (para leitura rápida)
-   * CUIDADO: não mutar diretamente!
-   */
   getStateRef() {
     return this.state;
   }
 
   /**
-   * Atualiza estado imutavelmente
-   * @param {Function} updater - Função (state) => newState
-   * @param {string} actionName - Nome da ação para histórico
+   * @param {Function} updater
+   * @param {string} actionName
    */
   update(updater, actionName = 'update') {
     const previousState = deepClone(this.state);
@@ -342,19 +284,14 @@ export class GameStateManager {
       this.state = newState;
       this.dirty = true;
 
-      // Adiciona ao histórico
       this.addToHistory(previousState, actionName);
 
-      // Notifica listeners
       this.notifyListeners();
     }
 
     return this.state;
   }
 
-  /**
-   * Atualização parcial do jogador
-   */
   updatePlayer(updater) {
     return this.update(state => {
       const newPlayer = updater(state.player);
@@ -365,9 +302,6 @@ export class GameStateManager {
     }, 'player_update');
   }
 
-  /**
-   * Atualização parcial do mundo
-   */
   updateWorld(updater) {
     return this.update(state => {
       const newWorld = updater(state.world);
@@ -378,16 +312,12 @@ export class GameStateManager {
     }, 'world_update');
   }
 
-  /**
-   * Aplica mudanças do worldChanges (vindo da IA)
-   */
   applyWorldChanges(changes) {
     if (!changes || Object.keys(changes).length === 0) return;
 
     this.update(state => {
       let newState = { ...state };
 
-      // Player changes
       if (changes.sanidade !== undefined || changes.hp !== undefined ||
           changes.estresse !== undefined || changes.xp !== undefined) {
         newState = {
@@ -405,7 +335,6 @@ export class GameStateManager {
         };
       }
 
-      // Subida de nível
       if (changes.xp) {
         let { level, xp } = newState.player;
         let { hp, hpMax } = newState.player.derived;
@@ -421,7 +350,6 @@ export class GameStateManager {
         };
       }
 
-      // Conditions
       if (changes.conditions?.length) {
         newState = {
           ...newState,
@@ -433,14 +361,13 @@ export class GameStateManager {
               id: generateId('cond_'),
               name: c,
               type: this.inferConditionType(c),
-              duration: -1, // Permanente até removido
+              duration: -1,
               source: 'narrative'
             }))]
           }
         };
       }
 
-      // Discovered Lore
       if (changes.discoveredLore?.length) {
         const newLore = changes.discoveredLore.filter(l => !newState.world.discoveredLore.includes(l));
         if (newLore.length) {
@@ -454,7 +381,6 @@ export class GameStateManager {
         }
       }
 
-      // Inventory
       if (changes.inventory?.length) {
         newState = {
           ...newState,
@@ -467,7 +393,6 @@ export class GameStateManager {
         };
       }
 
-      // Removed items
       if (changes.removedItems?.length) {
         newState = {
           ...newState,
@@ -478,7 +403,6 @@ export class GameStateManager {
         };
       }
 
-      // Location change
       if (changes.location) {
         newState = {
           ...newState,
@@ -490,7 +414,6 @@ export class GameStateManager {
         };
       }
 
-      // Major choices
       if (changes.majorChoice) {
         newState = {
           ...newState,
@@ -505,7 +428,6 @@ export class GameStateManager {
         };
       }
 
-      // Combat victory
       if (changes.combatVictory) {
         newState = {
           ...newState,
@@ -516,7 +438,6 @@ export class GameStateManager {
         };
       }
 
-      // Game end
       if (changes.gameEnd) {
         newState = {
           ...newState,
@@ -528,9 +449,6 @@ export class GameStateManager {
     }, 'apply_world_changes');
   }
 
-  /**
-   * Infere tipo de condição pelo nome
-   */
   inferConditionType(name) {
     const lower = name.toLowerCase();
     if (lower.includes('ferimento') || lower.includes('corte') || lower.includes('tiro') || lower.includes('mordida')) return 'injury';
@@ -541,11 +459,7 @@ export class GameStateManager {
     return 'other';
   }
 
-  /**
-   * Adiciona ao histórico para undo
-   */
   addToHistory(previousState, actionName) {
-    // Remove futuro se estiver no meio do histórico
     if (this.historyIndex < this.history.length - 1) {
       this.history = this.history.slice(0, this.historyIndex + 1);
     }
@@ -556,7 +470,6 @@ export class GameStateManager {
       timestamp: Date.now()
     });
 
-    // Limita tamanho
     if (this.history.length > this.maxHistory) {
       this.history.shift();
     } else {
@@ -564,9 +477,6 @@ export class GameStateManager {
     }
   }
 
-  /**
-   * Undo última ação
-   */
   undo() {
     if (this.historyIndex >= 0) {
       const entry = this.history[this.historyIndex];
@@ -579,9 +489,6 @@ export class GameStateManager {
     return false;
   }
 
-  /**
-   * Redo
-   */
   redo() {
     if (this.historyIndex < this.history.length - 1) {
       this.historyIndex++;
@@ -594,17 +501,11 @@ export class GameStateManager {
     return false;
   }
 
-  /**
-   * Registra listener para mudanças
-   */
   subscribe(listener) {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
 
-  /**
-   * Notifica listeners
-   */
   notifyListeners() {
     this.listeners.forEach(listener => {
       try {
@@ -615,40 +516,25 @@ export class GameStateManager {
     });
   }
 
-  /**
-   * Marca como salvo
-   */
   markSaved() {
     this.dirty = false;
     this.state.meta.lastSave = Date.now();
   }
 
-  /**
-   * Verifica se há mudanças não salvas
-   */
   isDirty() {
     return this.dirty;
   }
 
-  /**
-   * Serializa para save
-   */
   serialize() {
     return JSON.stringify(this.state);
   }
 
-  /**
-   * Desserializa save
-   */
   static deserialize(jsonString) {
     const state = JSON.parse(jsonString);
     const manager = new GameStateManager(state);
     return manager;
   }
 
-  /**
-   * Obtém resumo para UI
-   */
   getSummary() {
     const { player, world, meta } = this.state;
     return {
@@ -670,17 +556,10 @@ export class GameStateManager {
   }
 }
 
-// ========================================
-// UTILITÁRIOS DE ESTADO
-// ========================================
-
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
 
-/**
- * Calcula modificador de perícia
- */
 export function getSkillModifier(state, skill) {
   const player = state.player;
   const attrMap = {
@@ -694,36 +573,24 @@ export function getSkillModifier(state, skill) {
 
   const attr = attrMap[skill] || 'int';
   const attrMod = calculateModifier(player.attributes[attr]);
-  const prof = player.skills[skill] ? 2 : 0; // Proficiência simplificada
+  const prof = player.skills[skill] ? 2 : 0;
   return attrMod + prof;
 }
 
-/**
- * Verifica se jogador tem item
- */
 export function hasItem(state, itemId) {
   return state.player.inventory.some(i => i.id === itemId);
 }
 
-/**
- * Obtém item equipado por slot
- */
 export function getEquippedItem(state, slot) {
   // slot: 'weapon', 'armor', 'accessory'
   return state.player.inventory.find(i => i.equipped && (i.type === slot || (slot === 'accessory' && (i.type === 'artifact' || i.type === 'tool'))));
 }
 
-/**
- * Obtém dano da arma equipada
- */
 export function getEquippedWeaponDamage(state) {
   const weapon = getEquippedItem(state, 'weapon');
-  return weapon?.damage || '1d4'; // Desarmado
+  return weapon?.damage || '1d4';
 }
 
-/**
- * Obtém CA total
- */
 export function getTotalAC(state) {
   let ac = state.player.derived.ac;
   const armor = getEquippedItem(state, 'armor');

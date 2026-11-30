@@ -1,8 +1,3 @@
-/**
- * Game Engine - Loop principal e processamento de turnos
- * Coordena IA, estado, combate e UI
- */
-
 import { GameStateManager, createGameState, getSkillModifier, getTotalAC, getEquippedItem } from './state.js';
 import { ENEMIES } from './enemies.js';
 import { Dice } from '../utils/dice.js';
@@ -39,10 +34,7 @@ export class GameEngine {
     });
   }
 
-  // ========================================
-  // INICIALIZAÇÃO
-  // ========================================
-
+  // Inicialização
   async initialize(playerData = {}) {
     if (!playerData.newGame) return this.loadGame();
 
@@ -87,10 +79,6 @@ export class GameEngine {
       this.log('system', this.aiClient ? 'IA ativada.' : 'Modo offline ativado.');
     }
   }
-
-  // ========================================
-  // NARRATIVA
-  // ========================================
 
   async narrate(prompt, info = {}) {
     const state = this.stateManager.getStateRef();
@@ -160,10 +148,6 @@ export class GameEngine {
     }
     if (after.level > before.level) this.log('discovery', `Você subiu para o nível ${after.level}!`);
   }
-
-  // ========================================
-  // AÇÕES DO JOGADOR
-  // ========================================
 
   async processAction(input, context = {}) {
     const text = String(input || '').trim();
@@ -325,10 +309,6 @@ export class GameEngine {
     return true;
   }
 
-  // ========================================
-  // ITENS
-  // ========================================
-
   findItem(query) {
     const { inventory } = this.stateManager.getStateRef().player;
     const norm = s => removeAccents(String(s || '').toLowerCase()).trim();
@@ -403,7 +383,6 @@ export class GameEngine {
     return false;
   }
 
-  /** Clique em um item na interface */
   onItemSelected(itemId) {
     if (this.isProcessing || this.stateManager.getStateRef().meta.gameEnded) return;
     const item = this.findItem(itemId);
@@ -422,10 +401,7 @@ export class GameEngine {
     if (this.autoSave) this.persist();
   }
 
-  // ========================================
-  // COMBATE
-  // ========================================
-
+  // Combate
   startCombat(trigger) {
     const template = ENEMIES[trigger.enemyId] || ENEMIES.cultist;
     const enemy = {
@@ -589,10 +565,6 @@ export class GameEngine {
     this.updateChoices(choices);
   }
 
-  // ========================================
-  // FIM DE JOGO
-  // ========================================
-
   /** @returns {boolean} se o jogo terminou */
   checkGameEnd() {
     let { player, meta } = this.stateManager.getStateRef();
@@ -619,10 +591,6 @@ export class GameEngine {
   showNewGameChoice() {
     this.updateChoices([{ id: 'new_game', text: 'Começar uma nova investigação', action: 'new_game', primary: true }]);
   }
-
-  // ========================================
-  // UTILITÁRIOS
-  // ========================================
 
   findChoice(input) {
     const norm = s => removeAccents(String(s).toLowerCase()).trim();
@@ -713,7 +681,7 @@ export class GameEngine {
     this.currentCombat = session.combat || null;
     this.endAnnounced = false;
     this.logHistory = session.log || [];
-    this.onLogEntry(null); // limpa o log na tela
+    this.onLogEntry(null);
     this.logHistory.forEach(entry => this.onLogEntry(entry));
     this.setupAI(true);
 

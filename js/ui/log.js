@@ -1,8 +1,3 @@
-/**
- * Sistema de Log Narrativo
- * Gerencia exibição de mensagens no estilo terminal
- */
-
 const MAX_LOG_ENTRIES = 200;
 const LOG_TYPES = {
   NARRATIVE: 'narrative',
@@ -44,17 +39,11 @@ export class LogManager {
     this.searchTerm = '';
   }
 
-  /**
-   * Inicializa
-   */
   init(container) {
     this.container = container;
     this.render();
   }
 
-  /**
-   * Adiciona entrada ao log
-   */
   addEntry(type, message, metadata = {}) {
     const entry = {
       id: `log_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -65,19 +54,16 @@ export class LogManager {
       metadata
     };
 
-    this.entries.unshift(entry); // Mais recente primeiro
+    this.entries.unshift(entry);
 
-    // Limita tamanho
     if (this.entries.length > MAX_LOG_ENTRIES) {
       this.entries = this.entries.slice(0, MAX_LOG_ENTRIES);
     }
 
-    // Renderiza se container existe
     if (this.container) {
       this.appendEntry(entry);
     }
 
-    // Scroll auto se no fim
     if (this.autoScroll && this.container) {
       this.scrollToBottom();
     }
@@ -85,16 +71,10 @@ export class LogManager {
     return entry;
   }
 
-  /**
-   * Adiciona múltiplas entradas
-   */
   addEntries(entries) {
     entries.forEach(e => this.addEntry(e.type, e.message, e.metadata));
   }
 
-  /**
-   * Adiciona entrada no fim do DOM (mais recente embaixo)
-   */
   appendEntry(entry) {
     this.container.appendChild(this.createEntryElement(entry));
     while (this.container.children.length > MAX_LOG_ENTRIES) {
@@ -102,9 +82,6 @@ export class LogManager {
     }
   }
 
-  /**
-   * Cria elemento DOM da entrada
-   */
   createEntryElement(entry) {
     const div = document.createElement('div');
     div.className = `log-entry ${entry.type}`;
@@ -127,48 +104,35 @@ export class LogManager {
     return div;
   }
 
-  /**
-   * Formata mensagem com markdown simples
-   */
   formatMessage(message, type) {
     if (!message) return '';
 
     let formatted = message
-      // Escapa HTML
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
 
-      // Negrito
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
 
-      // Itálico
       .replace(/\*(.+?)\*/g, '<em>$1</em>')
 
-      // Código inline
       .replace(/`(.+?)`/g, '<code>$1</code>')
 
-      // Destaque de números (dano, cura, etc.)
       .replace(/([+-]\d+)\s*(HP|SAN|XP|Estresse)/gi, '<span class="log-number">$1 $2</span>')
 
-      // Dados
       .replace(/(\d+d\d+[+-]?\d*)/g, '<code class="log-dice">$1</code>')
 
-      // Quebras de linha
       .replace(/\n/g, '<br>');
 
     return formatted;
   }
 
-  /**
-   * Renderiza todo o log
-   */
   render() {
     if (!this.container) return;
 
     this.container.innerHTML = this.entries
       .slice()
-      .reverse() // Mais antigo primeiro no DOM
+      .reverse()
       .filter(e => this.filterTypes.has(e.type))
       .filter(e => !this.searchTerm || e.message.toLowerCase().includes(this.searchTerm.toLowerCase()))
       .map(e => this.createEntryElement(e).outerHTML)
@@ -179,52 +143,34 @@ export class LogManager {
     }
   }
 
-  /**
-   * Scroll para o fim
-   */
   scrollToBottom() {
     if (this.container) {
       this.container.scrollTop = this.container.scrollHeight;
     }
   }
 
-  /**
-   * Scroll para o topo
-   */
   scrollToTop() {
     if (this.container) {
       this.container.scrollTop = 0;
     }
   }
 
-  /**
-   * Limpa log visual (mantém histórico)
-   */
   clearVisual() {
     if (this.container) {
       this.container.innerHTML = '';
     }
   }
 
-  /**
-   * Limpa todo o histórico
-   */
   clearAll() {
     this.entries = [];
     this.clearVisual();
   }
 
-  /**
-   * Define filtro de tipos
-   */
   setFilter(types) {
     this.filterTypes = new Set(types);
     this.render();
   }
 
-  /**
-   * Alterna tipo no filtro
-   */
   toggleFilter(type) {
     if (this.filterTypes.has(type)) {
       this.filterTypes.delete(type);
@@ -234,17 +180,11 @@ export class LogManager {
     this.render();
   }
 
-  /**
-   * Define busca
-   */
   setSearch(term) {
     this.searchTerm = term.toLowerCase();
     this.render();
   }
 
-  /**
-   * Exporta log como texto
-   */
   exportAsText() {
     return this.entries
       .slice()
@@ -257,24 +197,15 @@ export class LogManager {
       .join('\n\n');
   }
 
-  /**
-   * Obtém entradas por tipo
-   */
   getEntriesByType(type) {
     return this.entries.filter(e => e.type === type);
   }
 
-  /**
-   * Obtém últimas N entradas
-   */
   getRecent(count = 10) {
     return this.entries.slice(0, count);
   }
 }
 
-/**
- * Hook para integração com engine
- */
 export function createLogHook(engine) {
   const logManager = new LogManager(engine);
 
