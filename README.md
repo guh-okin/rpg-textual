@@ -1,4 +1,4 @@
-# O Chamado das Profundezas
+# RPG textual Lovecraftiano
 
 ## Como jogar
 Dê dois cliques em **jogar.html**. Não precisa de Node.js, servidor nem instalação.
